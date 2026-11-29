@@ -88,7 +88,7 @@ let gOn=localStorage.getItem('mhh-g')==='1';
 fetch(SB+'/auth/v1/settings',{headers:{apikey:AK}}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const on=!!j.external?.google;if(on!==gOn){gOn=on;localStorage.setItem('mhh-g',on?'1':'0');document.querySelectorAll('.gbtn').forEach(b=>b.hidden=!on)}}).catch(()=>{});
 const G_SVG='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const gBtn=()=>`<button class="btn alt gbtn" ${gOn?'':'hidden'} style="display:flex;align-items:center;justify-content:center;gap:8px">${G_SVG}Continue with Google</button>`;
-function google(){localStorage.setItem('mhh-oauth','google');location.href=SB+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent('https://myhealthyhabitsapp.com/')}
+function google(){localStorage.setItem('mhh-oauth','google');const back=location.origin+'/';location.href=SB+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(back)}
 const bindG=()=>document.querySelectorAll('.gbtn').forEach(b=>b.onclick=google);
 const nice=x=>!navigator.onLine||/fetch|network/i.test(x.message)?'You seem to be offline. Check your connection and try again.':/invalid login/i.test(x.message)?'That email or password doesn\'t match. Try again or tap Forgot password.':/not confirmed/i.test(x.message)?'Please confirm your email first (check your inbox).':x.message;
 /* ---- UI hooks ---- */
@@ -102,12 +102,15 @@ window.acctPrompt=()=>{if(ses||localStorage.getItem('mhh-acct-nudge'))return;con
  const V=document.getElementById('view');if(!V||document.getElementById('acct_nudge'))return;const c=document.createElement('div');c.className='card';c.id='acct_nudge';
  c.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div style="font-size:14px">☁️ <b>Back up your log?</b><br><span class="mut">Optional free account keeps your data safe and synced across devices.</span></div><button class="btn sm alt" id="an_x" aria-label="Dismiss" style="flex:none">✕</button></div><button class="btn sm" id="an_go" style="margin-top:8px">Create account</button>`;
  V.append(c);$$('#an_x').onclick=()=>{localStorage.setItem('mhh-acct-nudge','1');c.remove()};$$('#an_go').onclick=()=>authSheet('up')};
-/* ---- start: handle email links (confirm / recovery), then pull ---- */
-const hp=new URLSearchParams(location.hash.slice(1));
-if(hp.get('access_token')){const s={access_token:hp.get('access_token'),refresh_token:hp.get('refresh_token'),expires_in:+hp.get('expires_in')||3600};history.replaceState(null,'',location.pathname+location.search);
- const oa=localStorage.getItem('mhh-oauth');localStorage.removeItem('mhh-oauth');
- api('/auth/v1/user',{tok:s.access_token}).then(u=>{const fresh=!ses||ses.uid!==u.id;keepSes({...s,user:u});if(hp.get('type')==='recovery')resetSheet(s.access_token);else{if(fresh)setMeta({pulled:0,pushed:0,uid:null});toast(oa?'Signed in with Google · your data is synced':'Email confirmed · signed in');sync().then(()=>typeof render==='function'&&render())}}).catch(()=>{})}
-else if(hp.get('error_description')){localStorage.removeItem('mhh-oauth');history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast(hp.get('error_description')),500)}
+/* ---- start: handle email links (confirm / recovery) and OAuth return, then pull ---- */
+const hp=new URLSearchParams(location.hash.slice(1)),qp=new URLSearchParams(location.search);
+const authErr=hp.get('error_description')||qp.get('error_description')||hp.get('error')||qp.get('error');
+const finishOAuth=s=>{const oa=localStorage.getItem('mhh-oauth');localStorage.removeItem('mhh-oauth');history.replaceState(null,'',location.pathname);
+ api('/auth/v1/user',{tok:s.access_token}).then(u=>{const fresh=!ses||ses.uid!==u.id;keepSes({...s,user:u});if((hp.get('type')||qp.get('type'))==='recovery')resetSheet(s.access_token);else{if(fresh)setMeta({pulled:0,pushed:0,uid:null});toast(oa?'Signed in with Google · your data is synced':'Email confirmed · signed in');sync().then(()=>typeof render==='function'&&render())}}).catch(()=>{toast('Signed in, but the account could not be loaded. Try again.')})};
+if(hp.get('access_token')){finishOAuth({access_token:hp.get('access_token'),refresh_token:hp.get('refresh_token'),expires_in:+hp.get('expires_in')||3600})}
+else if(qp.get('code')){const code=qp.get('code'),ver=sessionStorage.getItem('mhh-pkce');sessionStorage.removeItem('mhh-pkce');history.replaceState(null,'',location.pathname);
+ api('/auth/v1/token?grant_type=pkce',{method:'POST',body:JSON.stringify({auth_code:code,code_verifier:ver||''})}).then(s=>{if(s&&s.access_token)finishOAuth(s);else toast('Google sign-in did not finish. Please try again.')}).catch(x=>toast((x&&x.message)||'Google sign-in did not finish. Please try again.'))}
+else if(authErr){localStorage.removeItem('mhh-oauth');history.replaceState(null,'',location.pathname);setTimeout(()=>toast(authErr),500)}
 else if(ses)sync();
 window.MHHSync={sync,merge,_t:{keys,prune,mergeDels,hasData},auth:m=>authSheet(m),get signedIn(){return!!ses}};
 })();
