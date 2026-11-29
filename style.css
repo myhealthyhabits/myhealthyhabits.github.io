@@ -772,9 +772,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .ai-loc{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 
 /* v93 polish */
-.mealscol{display:block}
+.logcol,.mealscol{display:block}
 @media(min-width:1100px){
-  .mealscol{break-inside:avoid;-webkit-column-break-inside:avoid;display:inline-block;width:100%}
+  .logcol,.mealscol{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;display:inline-block;width:100%}
 }
 .d30 i.nil{background:color-mix(in srgb,var(--tx) 10%,transparent);min-height:4px}
 #ai_sch{width:100%;box-sizing:border-box;resize:vertical;min-height:52px}
+
+@media(min-width:1100px){
+  main.loggrid{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;column-count:auto;align-items:start}
+  main.loggrid .logcol{grid-column:1;width:auto;max-width:none}
+  main.loggrid .mealscol{grid-column:2;width:auto;max-width:none}
+  main.loggrid>.tmpb{grid-column:1/-1}
+  main.loggrid::after{content:none;display:none;height:0}
+}

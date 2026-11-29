@@ -72,6 +72,59 @@ const LOCAL_IDEAS=[
   {name:'Greek yogurt',grams:120,kcal:80,protein_g:12,carbs_g:5,fat_g:0,fiber_g:0},
   {name:'Berries',grams:80,kcal:45,protein_g:1,carbs_g:11,fat_g:0,fiber_g:2},
   {name:'Chia seeds',grams:8,kcal:40,protein_g:2,carbs_g:4,fat_g:3,fiber_g:3}]}
+,
+ {id:'scramble-toast',emoji:'🍳',title:'Egg scramble and toast',why:'Fast protein — scrambled, not boiled',kcal:420,p:26,items:[
+  {name:'Scrambled eggs',grams:120,kcal:180,protein_g:16,carbs_g:2,fat_g:12,fiber_g:0},
+  {name:'Whole wheat toast',grams:50,kcal:140,protein_g:6,carbs_g:24,fat_g:2,fiber_g:3},
+  {name:'Fruit',grams:120,kcal:70,protein_g:1,carbs_g:18,fat_g:0,fiber_g:2}]},
+ {id:'chicken-quesadilla',emoji:'🌮',title:'Chicken quesadilla',why:'Crisps up quickly and packs well',kcal:560,p:38,items:[
+  {name:'Grilled chicken',grams:100,kcal:165,protein_g:31,carbs_g:0,fat_g:4,fiber_g:0},
+  {name:'Flour tortilla',grams:50,kcal:150,protein_g:4,carbs_g:25,fat_g:4,fiber_g:1},
+  {name:'Cheddar cheese',grams:30,kcal:120,protein_g:7,carbs_g:1,fat_g:10,fiber_g:0},
+  {name:'Salsa',grams:40,kcal:15,protein_g:0,carbs_g:4,fat_g:0,fiber_g:1}]},
+ {id:'tofu-stirfry',emoji:'🥡',title:'Tofu stir fry',why:'A meatless option that still has protein',kcal:480,p:24,items:[
+  {name:'Firm tofu',grams:150,kcal:180,protein_g:20,carbs_g:4,fat_g:10,fiber_g:2},
+  {name:'Stir-fried vegetables',grams:150,kcal:80,protein_g:3,carbs_g:12,fat_g:3,fiber_g:4},
+  {name:'Cooked rice',grams:120,kcal:150,protein_g:3,carbs_g:33,fat_g:1,fiber_g:1}]},
+ {id:'tuna-wrap',emoji:'🥙',title:'Tuna wrap',why:'No microwave needed on a break',kcal:410,p:30,items:[
+  {name:'Canned tuna in water',grams:110,kcal:120,protein_g:26,carbs_g:0,fat_g:1,fiber_g:0},
+  {name:'Whole wheat tortilla',grams:50,kcal:150,protein_g:5,carbs_g:24,fat_g:3,fiber_g:3},
+  {name:'Lettuce and tomato',grams:80,kcal:20,protein_g:1,carbs_g:4,fat_g:0,fiber_g:1},
+  {name:'Light mayo',grams:15,kcal:50,protein_g:0,carbs_g:1,fat_g:5,fiber_g:0}]},
+ {id:'smoothie-bowl',emoji:'🫐',title:'Protein smoothie bowl',why:'Easy to sip if you are not hungry for a plate',kcal:380,p:28,items:[
+  {name:'Protein powder',grams:30,kcal:120,protein_g:24,carbs_g:3,fat_g:1,fiber_g:0},
+  {name:'Frozen berries',grams:120,kcal:70,protein_g:1,carbs_g:17,fat_g:0,fiber_g:4},
+  {name:'Banana',grams:80,kcal:70,protein_g:1,carbs_g:18,fat_g:0,fiber_g:2},
+  {name:'Milk or almond milk',grams:200,kcal:80,protein_g:2,carbs_g:8,fat_g:3,fiber_g:0}]},
+ {id:'sheetpan-chicken',emoji:'🍽️',title:'Sheet-pan chicken and veggies',why:'Cook once and reheat for a later meal',kcal:520,p:44,items:[
+  {name:'Baked chicken thighs',grams:150,kcal:280,protein_g:38,carbs_g:0,fat_g:14,fiber_g:0},
+  {name:'Roasted vegetables',grams:200,kcal:120,protein_g:4,carbs_g:18,fat_g:5,fiber_g:6},
+  {name:'Roasted potatoes',grams:120,kcal:120,protein_g:3,carbs_g:26,fat_g:0,fiber_g:2}]},
+ {id:'steak-salad',emoji:'🥩',title:'Steak salad',why:'Filling but not too heavy mid-shift',kcal:540,p:42,items:[
+  {name:'Grilled sirloin',grams:140,kcal:250,protein_g:36,carbs_g:0,fat_g:12,fiber_g:0},
+  {name:'Mixed salad greens',grams:80,kcal:20,protein_g:2,carbs_g:4,fat_g:0,fiber_g:2},
+  {name:'Vinaigrette',grams:20,kcal:90,protein_g:0,carbs_g:1,fat_g:10,fiber_g:0},
+  {name:'Cherry tomatoes',grams:80,kcal:20,protein_g:1,carbs_g:4,fat_g:0,fiber_g:1}]},
+ {id:'baked-potato-cottage',emoji:'🥔',title:'Baked potato and cottage cheese',why:'Simple, cheap, and high protein',kcal:430,p:28,items:[
+  {name:'Baked potato',grams:200,kcal:180,protein_g:4,carbs_g:41,fat_g:0,fiber_g:4},
+  {name:'Low-fat cottage cheese',grams:200,kcal:160,protein_g:24,carbs_g:8,fat_g:2,fiber_g:0}]},
+ {id:'chickpea-salad',emoji:'🥗',title:'Chickpea salad',why:'A meatless lunch you can pack cold',kcal:420,p:16,items:[
+  {name:'Chickpeas',grams:150,kcal:180,protein_g:10,carbs_g:30,fat_g:3,fiber_g:8},
+  {name:'Cucumber and tomato',grams:120,kcal:30,protein_g:1,carbs_g:7,fat_g:0,fiber_g:2},
+  {name:'Olive oil and lemon',grams:15,kcal:90,protein_g:0,carbs_g:1,fat_g:10,fiber_g:0},
+  {name:'Feta cheese',grams:30,kcal:80,protein_g:4,carbs_g:1,fat_g:6,fiber_g:0}]},
+ {id:'turkey-meatballs',emoji:'🍝',title:'Turkey meatballs and pasta',why:'A leftover-friendly dinner',kcal:620,p:40,items:[
+  {name:'Turkey meatballs',grams:150,kcal:250,protein_g:30,carbs_g:8,fat_g:12,fiber_g:1},
+  {name:'Cooked pasta',grams:150,kcal:220,protein_g:8,carbs_g:43,fat_g:1,fiber_g:2},
+  {name:'Marinara sauce',grams:120,kcal:70,protein_g:2,carbs_g:12,fat_g:2,fiber_g:2}]},
+ {id:'chicken-noodle',emoji:'🍜',title:'Chicken noodle bowl',why:'Warm and easy when you get home from a shift',kcal:500,p:36,items:[
+  {name:'Shredded chicken',grams:120,kcal:200,protein_g:32,carbs_g:0,fat_g:6,fiber_g:0},
+  {name:'Noodles',grams:120,kcal:180,protein_g:6,carbs_g:36,fat_g:1,fiber_g:1},
+  {name:'Broth and vegetables',grams:200,kcal:60,protein_g:3,carbs_g:8,fat_g:1,fiber_g:2}]},
+ {id:'pb-toast-yogurt',emoji:'🍞',title:'Peanut butter toast and yogurt',why:'No cooking if the kitchen is closed',kcal:450,p:22,items:[
+  {name:'Whole wheat toast',grams:50,kcal:140,protein_g:6,carbs_g:24,fat_g:2,fiber_g:3},
+  {name:'Peanut butter',grams:21,kcal:125,protein_g:5,carbs_g:4,fat_g:10,fiber_g:1},
+  {name:'Greek yogurt',grams:150,kcal:100,protein_g:16,carbs_g:6,fat_g:0,fiber_g:0}]}
 ];
 function localIdeaOk(I,dis,eaten,avoid){
   const blob=(I.title+' '+I.items.map(x=>x.name).join(' ')).toLowerCase();
@@ -80,28 +133,48 @@ function localIdeaOk(I,dis,eaten,avoid){
   if(eaten.some(e=>blob.includes(String(e).toLowerCase())||String(e).toLowerCase().includes(I.title.toLowerCase())))return false;
   return true;
 }
+function ideaFromEntries(es,title,why,emoji,src){
+  const items=es.map(e=>{const u=(e.food&&e.food.units&&e.food.units[e.ui])||(e.food&&e.food.units&&e.food.units[0])||{label:'serving'};
+   return{name:(typeof cleanName==='function'?cleanName(e.food):e.food.name),grams:100,kcal:+e.kcal||0,protein_g:+e.p||0,carbs_g:+e.c||0,fat_g:+e.f||0,fiber_g:+e.fb||0,amount:e.qty||1,unit:u.label||'serving'}});
+  const kcal=items.reduce((s,x)=>s+x.kcal,0),p=items.reduce((s,x)=>s+x.protein_g,0);
+  return{id:src+':'+title,emoji:emoji||'⭐',title,why,kcal,p,items,src,entries:es.map(e=>{const x={...e,id:uid?uid():Math.random().toString(36).slice(2)};delete x.ph;return x})};
+}
+function ideaFitScore(I,lo,hi,target,pl){
+  let s=0;if(I.kcal>=lo&&I.kcal<=hi)s+=4;else s-=Math.min(4,Math.abs(I.kcal-target)/150);
+  if(pl>15&&I.p>=Math.min(pl,25))s+=3;return s;
+}
 function pickLocalIdeas(mid,left,pl){
   const L=dayLog(cur)||{},eaten=[...new Set(Object.values(L).flat().map(e=>e&&e.food&&(e.food.name||'')).filter(Boolean))];
   const avoid=[...((D.aiSeen||{})[cur]||[])],dis=(D.dislikes||'').toLowerCase().split(/[,/]/).map(s=>s.trim()).filter(s=>s.length>2);
   const empty=Math.max(1,visMeals().filter(m=>!(L[m.id]||[]).length).length);
   const target=Math.max(150,Math.round(Math.max(0,left)/empty));
   const lo=target*.55,hi=Math.max(target*1.35,target+120);
-  const bank=LOCAL_IDEAS.filter(I=>localIdeaOk(I,dis,eaten,avoid));
-  const scored=bank.map(I=>{
-    let s=0;
-    if(I.kcal>=lo&&I.kcal<=hi)s+=4;else s-=Math.min(4,Math.abs(I.kcal-target)/150);
-    if(pl>15&&I.p>=Math.min(pl,25))s+=3;
-    if(/shift|pack|reheat|break|before bed|late|no cook|no reheat|overnight/i.test(I.why))s+=1;
-    return[s,I];
-  }).sort((a,b)=>b[0]-a[0]||a[1].kcal-b[1].kcal);
-  const out=[];
-  const used=new Set();
-  for(const[,I] of scored){
-    const prot=(I.title+' '+I.items[0].name).toLowerCase().replace(/[^a-z ]/g,'');
+  const own=[];
+  (D.saved||[]).forEach(s=>{if(s&&s.items&&s.items.length)own.push(ideaFromEntries(s.items,s.name,'One of your saved meals','⭐','saved'))});
+  const seen=new Set(),rec=[];
+  Object.keys(D.log||{}).sort().reverse().forEach(d=>{if(d===cur)return;const es=(D.log[d]||{})[mid]||[];if(es.length<1)return;
+   const k=es.map(e=>(e.food&&e.food.name)+'×'+(e.qty)+'·'+(e.ui||0)).sort().join('|');if(seen.has(k))return;seen.add(k);
+   const nm=(D.meals.find(m=>m.id===mid)||{}).name||'meal';
+   rec.push(ideaFromEntries(es,'Your usual '+nm,'You logged this on '+(typeof nice==='function'?nice(d):d),'🔁','recent'))});
+  const freq=(Object.values(D.stats||{}).filter(x=>x&&x.food&&x.food.src!=='quick').sort((a,b)=>(b.count||0)-(a.count||0)).slice(0,8));
+  freq.forEach(st=>{const e={food:st.food,ui:st.ui||0,qty:st.qty||1,kcal:0,p:0,c:0,f:0,fb:0};
+   if(typeof entryFrom==='function'){const x=entryFrom(st.food,st.ui||0,st.qty||1);Object.assign(e,x)}
+   else{const n=st.food.n||{};e.kcal=n.kcal||0;e.p=n.p||0;e.c=n.c||0;e.f=n.f||0;e.fb=n.fb||0}
+   own.push(ideaFromEntries([e],(typeof cleanName==='function'?cleanName(st.food):st.food.name),'You log this often','📌','freq'))});
+  const personal=[...own,...rec].filter(I=>I.kcal>0&&localIdeaOk(I,dis,eaten,avoid))
+    .map(I=>[ideaFitScore(I,lo,hi,target,pl)+(I.src==='saved'?5:I.src==='recent'?4:2),I])
+    .sort((a,b)=>b[0]-a[0]||a[1].kcal-b[1].kcal);
+  const bank=LOCAL_IDEAS.filter(I=>localIdeaOk(I,dis,eaten,avoid))
+    .map(I=>[ideaFitScore(I,lo,hi,target,pl)+(/shift|pack|reheat|break|before bed|late|no cook|no reheat|overnight/i.test(I.why)?1:0),I])
+    .sort((a,b)=>b[0]-a[0]||a[1].kcal-b[1].kcal);
+  const out=[],used=new Set();
+  const take=list=>{for(const[,I] of list){
+    const prot=(I.title+' '+(I.items[0]&&I.items[0].name||'')).toLowerCase().replace(/[^a-z ]/g,'');
     const key=prot.split(' ').slice(0,2).join(' ');
-    if(used.has(key))continue;
-    used.add(key);out.push(I);if(out.length===3)break;
-  }
+    if(used.has(key)||used.has(I.title.toLowerCase()))continue;
+    used.add(key);used.add(I.title.toLowerCase());out.push(I);if(out.length===3)return true;
+  }return false};
+  take(personal);if(out.length<3)take(bank);
   return out;
 }
 function ideasSheet(mid){mid=mid||nextMeal();const t=dayTotal(cur),left=Math.round(budget()-t.kcal),pl=Math.max(0,Math.round(macroGoal().p-t.p));
@@ -121,7 +194,10 @@ function ideasSheet(mid){mid=mid||nextMeal();const t=dayTotal(cur),left=Math.rou
  document.querySelectorAll('[data-sch]').forEach(b=>b.onclick=()=>{const v=b.dataset.sch==='night'?'Dinner 6pm first meal, lunch 1am on shift, breakfast 7am before bed':'Breakfast ~8am, lunch ~12pm, dinner ~6pm';$('#ai_sch').value=v;keep();toast(b.dataset.sch==='night'?'Night-shift schedule saved':'Day schedule saved')});
  if(!showAI)aiIdeas={mid,day:cur,list:local,ai:0};
  document.querySelectorAll('[data-im]').forEach(b=>b.onclick=()=>{keep();ideasSheet(b.dataset.im)});
- const bindCards=()=>document.querySelectorAll('[data-il]').forEach(b=>b.onclick=()=>{const I=aiIdeas.list[+b.dataset.il];window.msPick=1;window.msThumb=null;
+ const bindCards=()=>document.querySelectorAll('[data-il]').forEach(b=>b.onclick=()=>{const I=aiIdeas.list[+b.dataset.il];
+  if(I&&I.entries&&I.entries.length&&typeof addEntry==='function'){const ids=[];I.entries.forEach(e=>{const x={...e,id:uid()};delete x.ph;ids.push(x.id);addEntry(mid,x)});save();close();render();
+   toastU('Logged '+I.title,()=>{const a=dayLog(cur)[mid]||[];dayLog(cur)[mid]=a.filter(z=>!ids.includes(z.id));save();render()});return}
+  window.msPick=1;window.msThumb=null;
   msReview(mid,I.items.map(x=>msItem(x)),{title:`${esc(I.emoji||'🍽️')} ${esc(I.title)}`,src:'idea',back:m=>ideasSheet(m),backL:'← Back to ideas'})});
  bindCards();
  $('#ai_go').onclick=async()=>{keep();const b=$('#ai_go');b.disabled=true;$('#ai_res').innerHTML='<div class="ai-wait">🧑‍🍳 Cooking up ideas…</div>';
