@@ -111,7 +111,7 @@ function ideasSheet(mid){mid=mid||nextMeal();const t=dayTotal(cur),left=Math.rou
  sheet(`<h2>🍽️ What should I eat?</h2><small class="ai-left mut" style="display:block;margin:-6px 0 8px"></small><div class="ai-left"><span>🔥 <b>${fE(Math.max(0,left))}</b> left</span><span>🥩 <b>${pl} g</b> protein to go</span></div>
  <label>Ideas for</label>${aiMealPills(mid,'im')}
  <details class="ai-pref"${D.aiSched||D.dislikes?'':' open'}><summary>⚙️ My schedule & foods I skip</summary>
- <label>My eating schedule</label><input id="ai_sch" placeholder="e.g. Dinner 6pm first meal, lunch 1am on shift, breakfast 7am" value="${esc(D.aiSched||'')}">
+ <label>My eating schedule</label><textarea id="ai_sch" rows="2" placeholder="e.g. Dinner 6pm first meal, lunch 1am on shift, breakfast 7am">${esc(D.aiSched||'')}</textarea>
  <label>Foods I don't like</label><input id="ai_dis" placeholder="e.g. boiled eggs, mushrooms" value="${esc(D.dislikes||'')}"></details>
  <label>Quick presets</label><div class="ai-presets"><button type="button" class="pill" data-sch="night">Night shift</button><button type="button" class="pill" data-sch="days">Day schedule</button></div>
  <div id="ai_res">${local.length?`<p class="mut ai-loc">${showAI?'AI ideas':'Quick ideas · works offline'}</p>`+ideaCards(local):'<p class="mut">No quick ideas fit what’s left. Try AI ideas below, or log a snack.</p>'}</div>
@@ -135,7 +135,7 @@ function ideasSheet(mid){mid=mid||nextMeal();const t=dayTotal(cur),left=Math.rou
   if(!list.length){b.disabled=false;$('#ai_res').innerHTML=`<div class="ai-msg">${r&&r.ok?'🤔 No ideas came back. Try again?':esc(aiErr(r,j,'Meal ideas'))}</div>`;return}
   aiIdeas={mid,day:cur,list,ai:1};D.aiSeen={[cur]:[...avoid,...list.map(i=>i.title)]};save();$('#ai_res').innerHTML=ideaCards(list);b.disabled=false;b.textContent='✨ 3 new ideas';bindCards()}}
 function ideaCards(list){return list.map((I,i)=>{const s=aiSum(I.items.map(x=>msItem(x)));return`<div class="ai-idea ai-c${i}"><div class="ai-it"><span class="ai-emo">${esc(I.emoji||'🍽️')}</span><div><b>${esc(I.title)}</b><small>${esc(I.why||'')}</small></div></div>
- <div class="ms-ch"><span class="ai-k">~${fE(s.k)}</span><span class="cp">P ${r0(s.p)}g</span><span class="cc">C ${r0(s.c)}g</span><span class="cf">F ${r0(s.f)}g</span><i class="ms-tag ai">estimate</i></div>
+ <div class="ms-ch"><span class="ai-k">~${fE(s.k)}</span><span class="cp">P ${r0(s.p)}g</span><span class="cc">C ${r0(s.c)}g</span><span class="cf">F ${r0(s.f)}g</span><i class="ms-tag ai">${(aiIdeas&&aiIdeas.ai)?'estimate':'idea'}</i></div>
  <small class="mut">${I.items.map(x=>esc(msCap(x.name))).join(' · ')}</small><button class="btn ai-log" data-il="${i}">✅ Log this</button></div>`}).join('')}
 /* ---- Talk or type to log ---- */
 function talkSheet(mid,txt=''){mid=mid||msAutoMeal();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;

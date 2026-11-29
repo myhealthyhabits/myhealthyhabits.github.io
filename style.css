@@ -770,3 +770,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .ai-presets{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .ai-presets .pill{background:var(--card2);color:var(--tx);border:1px solid var(--ln);padding:6px 12px;font-size:13px}
 .ai-loc{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+
+/* v93 polish */
+.mealscol{display:block}
+@media(min-width:1100px){
+  .mealscol{break-inside:avoid;-webkit-column-break-inside:avoid;display:inline-block;width:100%}
+}
+.d30 i.nil{background:color-mix(in srgb,var(--tx) 10%,transparent);min-height:4px}
+#ai_sch{width:100%;box-sizing:border-box;resize:vertical;min-height:52px}
