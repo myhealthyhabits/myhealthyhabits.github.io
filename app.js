@@ -47,6 +47,7 @@ addEventListener('popstate',()=>{if(_shBack){_shBack=0;if(shOpen()&&!(history.st
 /* backdrop closes only on a real tap that both started and ended on the backdrop (not the tail of a scroll or drag) */
 let _bd=null;$('#sheet').addEventListener('pointerdown',e=>{_bd=e.target.id==='sheet'?{x:e.clientX,y:e.clientY,t:Date.now()}:null},true);
 $('#sheet').onclick=e=>{if(e.target.closest('[data-close]'))return close();if(e.target.id==='sheet'){const d=_bd;_bd=null;if(d&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<12&&Date.now()-d.t<700)close()}};
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;if(shOpen()){e.preventDefault();close()}});
 
 /* ---------- calculations ---------- */
 const ACT=[[1.2,'Sedentary','Desk job or mostly sitting, little or no exercise'],[1.375,'Lightly active','On your feet some of the day, or light exercise 1–3 days a week'],[1.55,'Moderately active','On your feet most of a shift, or exercise 3–5 days a week'],[1.725,'Very active','Physical job all shift, or hard exercise 6–7 days a week'],[1.9,'Extremely active','Heavy labor plus daily training']];
@@ -309,7 +310,7 @@ function today(){const view=tab+'|'+cur,soft=lastView===view&&V.children.length,
  V.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{const k=cur+b.dataset.exp;MEXP.has(k)?MEXP.delete(k):MEXP.add(k);today()});
  V.querySelectorAll('[data-menu]').forEach(b=>b.onclick=()=>mealMenu(b.dataset.menu));
  V.querySelectorAll('[data-edit]').forEach(b=>b.onclick=ev=>{if(b._sw||ev.target.closest('[data-rm]'))return;const[m,id]=b.dataset.edit.split('|');editEntry(m,id)});V.querySelectorAll('[data-rm]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const[m,id]=b.dataset.rm.split('|');removeEntry(m,id)});if(window.mlSwipe)mlSwipe(V);
- $('#copyDay').onclick=()=>{const y=D.log[addDays(cur,-1)]||{};let n=0;Object.entries(y).forEach(([m,es])=>es.forEach(e=>{addEntry(m,{...e,id:uid()});n++}));if(!n)return toast('Nothing logged the day before');render();toast('Copied '+n+' item'+(n>1?'s':''))};
+ $('#copyDay').onclick=()=>{const y=D.log[addDays(cur,-1)]||{};let n=0;const ids=[];Object.entries(y).forEach(([m,es])=>(es||[]).forEach(e=>{const x={...e,id:uid()};delete x.ph;addEntry(m,x);ids.push([m,x.id]);n++}));if(!n)return toast('Nothing logged the day before');render();toastU('Copied '+n+' item'+(n>1?'s':''),()=>{ids.forEach(([m,id])=>{const a=dayLog(cur)[m]||[];const i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1)});save();render()})};
  $('#exAdd').onclick=()=>exSheet();
  V.querySelectorAll('[data-ex]').forEach(el=>el.onclick=()=>exSheet(el.dataset.ex));V.querySelectorAll('[data-gw]').forEach(el=>el.onclick=()=>{const ws=D.workouts.filter(w=>w.date===cur);if(ws.length===1)workoutSheet(ws[0]);else go('gym')})}
 function checkCard(X){const t=logicalToday(),g=D.gym[cur],gd=gymDay(cur),on=doneDay(cur),S=streaks(),fut=cur>t;
@@ -466,7 +467,7 @@ const myFoods=()=>{const m=logFoods(),hide=D.mfHide||[];Object.values(D.stats).f
 const ADDTABS=[['recent','Recent'],['my','My Foods'],['meals','Meals']];
 function openAdd(mid,q0=''){window.curMid=mid;sheet(`<h2>Add to ${esc(D.meals.find(m=>m.id===mid).name)}</h2>
  <div class="row addbar"><input id="s_q" type="search" placeholder="Search foods…" enterkeyhint="search"><button class="btn sm" id="s_scan" style="flex:none" aria-label="Scan a barcode">▦ Scan</button></div>
- <div class="seg tabs3" id="s_tabs">${ADDTABS.map(([k,v])=>`<button data-t="${k}" class="${k===addTab?'on':''}">${v}</button>`).join('')}</div>
+ <div class="seg tabs3" id="s_tabs" style="--n:3">${ADDTABS.map(([k,v])=>`<button data-t="${k}" class="${k===addTab?'on':''}">${v}</button>`).join('')}</div>
  <div class="stw hidden" id="s_stw"><div class="stores${storeSel?'':' hidden'}" id="s_st">${STORES.map(s=>`<button data-st="${s.k}" class="${storeSel?.k===s.k?'on':''}">${esc(s.lbl)}${s.sub?`<small>${esc(s.sub)}</small>`:''}</button>`).join('')}</div></div>
  <div id="s_res"></div>
  <details class="addmore"><summary>More</summary><button class="btn alt" id="s_snap">📸 Snap a meal (AI)</button><button class="btn alt" id="s_new">+ Create a custom food</button><button class="btn alt" id="s_rec">📖 Build a recipe</button><button class="btn alt" id="s_more">🏬 Store brands</button></details>
@@ -933,7 +934,7 @@ function wgJourney(W,goal){const last=W[W.length-1],first=W[0];if(!last)return''
  const tr=wgTrend(W),rem=goal?goal-last.lb:0,eta=goal&&Math.abs(rem)>=.2&&tr&&Math.sign(tr)===Math.sign(rem)?Math.ceil(rem/tr):0,atGoal=goal&&Math.abs(rem)<.2||goal&&(lose?last.lb<=goal:last.lb>=goal);
  const unit=U().w==='kg'?'2.5 kg':'5 lb';
  return `<div class="card pg wgj"><h2>🧭 Journey</h2><div class="wgsng"><div><small>Start</small><b>${fW(first.lb)}</b></div><div><small>Now</small><b>${fW(last.lb)}</b></div><div class="tap" id="wj_goal"><small>Goal</small><b>${goal?fW(goal):'—'}</b></div></div>${atGoal?'<p class="wgeta">🎉 You reached your goal weight!</p>':eta?`<p class="wgeta">At this pace you'll hit <b>${fW(goal)}</b> in about <b>${eta} day${eta>1?'s':''}</b> <span class="mut">(~${eta>300?new Date(addDays(logicalToday(),eta)+'T12:00').toLocaleDateString(undefined,{month:'short',year:'numeric'}):wgShort(addDays(logicalToday(),eta))})</span></p>`:(goal?'<p class="mut">Log a few more weigh-ins to see your goal date.</p>':'<p class="mut tap" id="wj_set">Set a goal weight to see your goal date · <b style="color:var(--pri)">Set ›</b></p>')}
- <div class="wgms"><span>${fW(Math.max(0,done))} ${lose?'lost':'gained'}</span><span class="mut">next badge in ${fW(step-into)}</span></div><div class="bar wgbar"><i style="width:${pct}%"></i></div>
+ <div class="wgms"><span>${fW(Math.abs(last.lb-first.lb))} ${last.lb===first.lb?'change':last.lb<first.lb?'lost':'gained'}</span><span class="mut">next badge in ${fW(step-into)}</span></div><div class="bar wgbar"><i style="width:${pct}%"></i></div>
  <div class="wgbadges">${BD.slice(0,Math.max(got+1,4)).map((b,i)=>`<span class="${i<got?'on':''}" title="${(i+1)*(U().w==='kg'?2.5:5)} ${U().w}">${i<got?b:'🔒'}<small>${(i+1)*(U().w==='kg'?2.5:5)}</small></span>`).join('')}</div><p class="mut" style="font-size:12px;margin:6px 0 0">A new badge every ${unit} ${lose?'lost':'gained'}.</p></div>`}
 function wgDraw(W,goal){const box=$('#wg_box');if(!box||!W.length)return;const rg=localStorage.getItem('mhh-wrange')||'3M',t=logicalToday(),days=(WG_R.find(r=>r[0]===rg)||WG_R[2])[1];
  let R=days?W.filter(w=>wgDays(w.date,t)<days):W.slice();if(!R.length)R=[W[W.length-1]];
