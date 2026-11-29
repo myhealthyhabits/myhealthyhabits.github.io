@@ -748,9 +748,25 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .noterow>span:first-child{flex:none;white-space:nowrap}
 .noterow .mut{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(min-width:1100px){
+  .instn{display:none}
   .tline{justify-content:flex-start;gap:14px}
   .dtop{margin-left:12px}
   body nav.tabs{left:50%;right:auto;width:min(620px,calc(100% - 32px));max-width:none;transform:translateX(-50%)}
   body .fab{right:max(24px,calc(50% - 610px))}
   main::after{content:"";display:block;height:180px;break-inside:avoid}
 }
+
+/* v92 phase-2 upgrades */
+.rhint{display:block;width:100%;margin-top:8px;padding:8px 2px 0;border:0;background:none;color:var(--tx);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer;line-height:1.35}
+.rhint span{color:var(--mut);font-weight:600}
+.pseg{margin:0 0 10px}
+.p30{margin-top:4px}
+.instn{display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer}
+.instn>span:first-child{font-size:22px}
+.instn>div{flex:1;min-width:0}
+.instn b{display:block;font-size:15px}
+.instn small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+.instn .x{flex:none}
+.ai-presets{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.ai-presets .pill{background:var(--card2);color:var(--tx);border:1px solid var(--ln);padding:6px 12px;font-size:13px}
+.ai-loc{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}

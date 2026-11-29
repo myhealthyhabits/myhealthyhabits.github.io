@@ -7,16 +7,119 @@ const aiN=it=>{const n=msN(it),m=it.g/100;return{k:n.kcal*m,p:n.p*m,c:n.c*m,f:n.
 const aiSum=items=>items.reduce((t,it)=>{const n=aiN(it);t.k+=n.k;t.p+=n.p;t.c+=n.c;t.f+=n.f;return t},{k:0,p:0,c:0,f:0});
 /* ---- What should I eat? ---- */
 let aiIdeas=null;
+
+const LOCAL_IDEAS=[
+ {id:'chkn-rice',emoji:'🍗',title:'Chicken and rice bowl',why:'High protein and easy to pack for a shift',kcal:620,p:62,items:[
+  {name:'Grilled chicken breast',grams:170,kcal:280,protein_g:53,carbs_g:0,fat_g:6,fiber_g:0},
+  {name:'Cooked brown rice',grams:150,kcal:170,protein_g:4,carbs_g:36,fat_g:1,fiber_g:2},
+  {name:'Steamed broccoli',grams:120,kcal:40,protein_g:3,carbs_g:8,fat_g:0,fiber_g:3}]},
+ {id:'yogurt-bowl',emoji:'🍓',title:'Greek yogurt bowl',why:'Quick, high protein, no cooking',kcal:360,p:28,items:[
+  {name:'Plain Greek yogurt',grams:200,kcal:130,protein_g:22,carbs_g:8,fat_g:0,fiber_g:0},
+  {name:'Blueberries',grams:80,kcal:45,protein_g:1,carbs_g:11,fat_g:0,fiber_g:2},
+  {name:'Almonds',grams:15,kcal:90,protein_g:3,carbs_g:3,fat_g:8,fiber_g:2}]},
+ {id:'turkey-sand',emoji:'🥪',title:'Turkey sandwich',why:'Packs well and holds up mid-shift',kcal:430,p:32,items:[
+  {name:'Sliced turkey breast',grams:90,kcal:100,protein_g:18,carbs_g:1,fat_g:2,fiber_g:0},
+  {name:'Whole wheat bread',grams:60,kcal:160,protein_g:8,carbs_g:28,fat_g:2,fiber_g:4},
+  {name:'Apple',grams:150,kcal:80,protein_g:0,carbs_g:21,fat_g:0,fiber_g:4}]},
+ {id:'tuna-crack',emoji:'🐟',title:'Tuna and crackers',why:'Light, salty, and ready in a minute',kcal:340,p:28,items:[
+  {name:'Canned tuna in water',grams:110,kcal:120,protein_g:26,carbs_g:0,fat_g:1,fiber_g:0},
+  {name:'Whole grain crackers',grams:30,kcal:130,protein_g:3,carbs_g:22,fat_g:4,fiber_g:2},
+  {name:'Baby carrots',grams:80,kcal:35,protein_g:1,carbs_g:8,fat_g:0,fiber_g:2}]},
+ {id:'shake-banana',emoji:'🥤',title:'Protein shake and banana',why:'Easy on a break when you need something fast',kcal:350,p:28,items:[
+  {name:'Whey protein shake',grams:300,kcal:150,protein_g:25,carbs_g:5,fat_g:2,fiber_g:0},
+  {name:'Banana',grams:120,kcal:105,protein_g:1,carbs_g:27,fat_g:0,fiber_g:3}]},
+ {id:'burrito-bowl',emoji:'🌯',title:'Chicken burrito bowl',why:'Filling without being too heavy',kcal:680,p:48,items:[
+  {name:'Grilled chicken',grams:140,kcal:230,protein_g:42,carbs_g:0,fat_g:6,fiber_g:0},
+  {name:'Cooked rice',grams:150,kcal:190,protein_g:4,carbs_g:41,fat_g:1,fiber_g:1},
+  {name:'Black beans',grams:80,kcal:90,protein_g:6,carbs_g:16,fat_g:1,fiber_g:6},
+  {name:'Salsa',grams:40,kcal:15,protein_g:1,carbs_g:3,fat_g:0,fiber_g:1}]},
+ {id:'cottage-fruit',emoji:'🧀',title:'Cottage cheese and fruit',why:'High protein and gentle late at night',kcal:280,p:26,items:[
+  {name:'Low-fat cottage cheese',grams:200,kcal:160,protein_g:24,carbs_g:8,fat_g:2,fiber_g:0},
+  {name:'Pineapple',grams:120,kcal:60,protein_g:1,carbs_g:16,fat_g:0,fiber_g:2}]},
+ {id:'chili',emoji:'🌶️',title:'Turkey chili',why:'Make-ahead leftover that reheats well',kcal:520,p:42,items:[
+  {name:'Turkey chili',grams:350,kcal:420,protein_g:38,carbs_g:30,fat_g:14,fiber_g:8},
+  {name:'Cornbread',grams:40,kcal:100,protein_g:2,carbs_g:16,fat_g:3,fiber_g:1}]},
+ {id:'rotisserie-salad',emoji:'🥗',title:'Rotisserie chicken salad',why:'Buy the chicken, assemble in minutes',kcal:450,p:40,items:[
+  {name:'Rotisserie chicken',grams:140,kcal:260,protein_g:35,carbs_g:0,fat_g:13,fiber_g:0},
+  {name:'Mixed salad greens',grams:80,kcal:20,protein_g:2,carbs_g:4,fat_g:0,fiber_g:2},
+  {name:'Olive oil vinaigrette',grams:15,kcal:90,protein_g:0,carbs_g:1,fat_g:10,fiber_g:0}]},
+ {id:'oats-pb',emoji:'🥣',title:'Oatmeal with peanut butter',why:'Warm, filling, and good before bed',kcal:430,p:16,items:[
+  {name:'Cooked oatmeal',grams:200,kcal:150,protein_g:5,carbs_g:27,fat_g:3,fiber_g:4},
+  {name:'Peanut butter',grams:21,kcal:125,protein_g:5,carbs_g:4,fat_g:10,fiber_g:1},
+  {name:'Banana',grams:90,kcal:80,protein_g:1,carbs_g:20,fat_g:0,fiber_g:2}]},
+ {id:'shrimp-rice',emoji:'🦐',title:'Shrimp and rice',why:'Lighter protein that still satisfies',kcal:480,p:36,items:[
+  {name:'Cooked shrimp',grams:150,kcal:150,protein_g:32,carbs_g:1,fat_g:2,fiber_g:0},
+  {name:'Cooked rice',grams:150,kcal:190,protein_g:4,carbs_g:41,fat_g:1,fiber_g:1},
+  {name:'Steamed vegetables',grams:120,kcal:50,protein_g:2,carbs_g:10,fat_g:0,fiber_g:3}]},
+ {id:'salmon-potato',emoji:'🍣',title:'Salmon and potatoes',why:'Solid dinner protein with slow carbs',kcal:640,p:40,items:[
+  {name:'Baked salmon',grams:150,kcal:310,protein_g:34,carbs_g:0,fat_g:19,fiber_g:0},
+  {name:'Baked potato',grams:180,kcal:160,protein_g:4,carbs_g:37,fat_g:0,fiber_g:4},
+  {name:'Green beans',grams:80,kcal:30,protein_g:2,carbs_g:7,fat_g:0,fiber_g:3}]},
+ {id:'hummus-pita',emoji:'🧆',title:'Hummus, pita and veggies',why:'No reheat needed if the microwave is busy',kcal:400,p:14,items:[
+  {name:'Hummus',grams:80,kcal:180,protein_g:6,carbs_g:16,fat_g:10,fiber_g:6},
+  {name:'Pita bread',grams:50,kcal:140,protein_g:5,carbs_g:28,fat_g:1,fiber_g:2},
+  {name:'Cucumber and peppers',grams:120,kcal:30,protein_g:1,carbs_g:7,fat_g:0,fiber_g:2}]},
+ {id:'beef-veg',emoji:'🥩',title:'Beef and veggies',why:'Higher protein when you have more calories left',kcal:580,p:42,items:[
+  {name:'Lean beef stir fry',grams:150,kcal:280,protein_g:36,carbs_g:4,fat_g:14,fiber_g:0},
+  {name:'Stir-fried vegetables',grams:150,kcal:80,protein_g:3,carbs_g:12,fat_g:3,fiber_g:4},
+  {name:'Cooked rice',grams:120,kcal:150,protein_g:3,carbs_g:33,fat_g:1,fiber_g:1}]},
+ {id:'turkey-wrap',emoji:'🌮',title:'Turkey wrap',why:'Easy to eat one-handed on a break',kcal:420,p:30,items:[
+  {name:'Sliced turkey',grams:90,kcal:100,protein_g:18,carbs_g:1,fat_g:2,fiber_g:0},
+  {name:'Whole wheat tortilla',grams:50,kcal:150,protein_g:5,carbs_g:24,fat_g:3,fiber_g:3},
+  {name:'Cheese and veggies',grams:50,kcal:90,protein_g:5,carbs_g:4,fat_g:6,fiber_g:1}]},
+ {id:'chia-yogurt',emoji:'🥛',title:'Overnight oats cup',why:'Prep before a night shift and grab it later',kcal:390,p:20,items:[
+  {name:'Rolled oats',grams:40,kcal:150,protein_g:5,carbs_g:27,fat_g:3,fiber_g:4},
+  {name:'Greek yogurt',grams:120,kcal:80,protein_g:12,carbs_g:5,fat_g:0,fiber_g:0},
+  {name:'Berries',grams:80,kcal:45,protein_g:1,carbs_g:11,fat_g:0,fiber_g:2},
+  {name:'Chia seeds',grams:8,kcal:40,protein_g:2,carbs_g:4,fat_g:3,fiber_g:3}]}
+];
+function localIdeaOk(I,dis,eaten,avoid){
+  const blob=(I.title+' '+I.items.map(x=>x.name).join(' ')).toLowerCase();
+  if(dis.some(w=>w&&blob.includes(w)))return false;
+  if(avoid.some(a=>a&&blob.includes(String(a).toLowerCase())))return false;
+  if(eaten.some(e=>blob.includes(String(e).toLowerCase())||String(e).toLowerCase().includes(I.title.toLowerCase())))return false;
+  return true;
+}
+function pickLocalIdeas(mid,left,pl){
+  const L=dayLog(cur)||{},eaten=[...new Set(Object.values(L).flat().map(e=>e&&e.food&&(e.food.name||'')).filter(Boolean))];
+  const avoid=[...((D.aiSeen||{})[cur]||[])],dis=(D.dislikes||'').toLowerCase().split(/[,/]/).map(s=>s.trim()).filter(s=>s.length>2);
+  const empty=Math.max(1,visMeals().filter(m=>!(L[m.id]||[]).length).length);
+  const target=Math.max(150,Math.round(Math.max(0,left)/empty));
+  const lo=target*.55,hi=Math.max(target*1.35,target+120);
+  const bank=LOCAL_IDEAS.filter(I=>localIdeaOk(I,dis,eaten,avoid));
+  const scored=bank.map(I=>{
+    let s=0;
+    if(I.kcal>=lo&&I.kcal<=hi)s+=4;else s-=Math.min(4,Math.abs(I.kcal-target)/150);
+    if(pl>15&&I.p>=Math.min(pl,25))s+=3;
+    if(/shift|pack|reheat|break|before bed|late|no cook|no reheat|overnight/i.test(I.why))s+=1;
+    return[s,I];
+  }).sort((a,b)=>b[0]-a[0]||a[1].kcal-b[1].kcal);
+  const out=[];
+  const used=new Set();
+  for(const[,I] of scored){
+    const prot=(I.title+' '+I.items[0].name).toLowerCase().replace(/[^a-z ]/g,'');
+    const key=prot.split(' ').slice(0,2).join(' ');
+    if(used.has(key))continue;
+    used.add(key);out.push(I);if(out.length===3)break;
+  }
+  return out;
+}
 function ideasSheet(mid){mid=mid||nextMeal();const t=dayTotal(cur),left=Math.round(budget()-t.kcal),pl=Math.max(0,Math.round(macroGoal().p-t.p));
+ const local=(!aiIdeas||aiIdeas.mid!==mid||aiIdeas.day!==cur||!aiIdeas.ai)?pickLocalIdeas(mid,left,pl):(aiIdeas.list||[]);
+ const showAI=aiIdeas&&aiIdeas.mid===mid&&aiIdeas.day===cur&&aiIdeas.ai;
+
  sheet(`<h2>🍽️ What should I eat?</h2><small class="ai-left mut" style="display:block;margin:-6px 0 8px"></small><div class="ai-left"><span>🔥 <b>${fE(Math.max(0,left))}</b> left</span><span>🥩 <b>${pl} g</b> protein to go</span></div>
  <label>Ideas for</label>${aiMealPills(mid,'im')}
  <details class="ai-pref"${D.aiSched||D.dislikes?'':' open'}><summary>⚙️ My schedule & foods I skip</summary>
  <label>My eating schedule</label><input id="ai_sch" placeholder="e.g. Dinner 6pm first meal, lunch 1am on shift, breakfast 7am" value="${esc(D.aiSched||'')}">
  <label>Foods I don't like</label><input id="ai_dis" placeholder="e.g. boiled eggs, mushrooms" value="${esc(D.dislikes||'')}"></details>
- <div id="ai_res">${aiIdeas&&aiIdeas.mid===mid&&aiIdeas.day===cur?ideaCards(aiIdeas.list):''}</div>
- <button class="btn" id="ai_go">${aiIdeas&&aiIdeas.mid===mid&&aiIdeas.day===cur?'✨ 3 new ideas':'✨ Get 3 ideas'}</button><p class="hint">Ideas and numbers are AI <b>estimates</b>. Uses 1 of your daily AI uses.</p>`);
+ <label>Quick presets</label><div class="ai-presets"><button type="button" class="pill" data-sch="night">Night shift</button><button type="button" class="pill" data-sch="days">Day schedule</button></div>
+ <div id="ai_res">${local.length?`<p class="mut ai-loc">${showAI?'AI ideas':'Quick ideas · works offline'}</p>`+ideaCards(local):'<p class="mut">No quick ideas fit what’s left. Try AI ideas below, or log a snack.</p>'}</div>
+ <button class="btn" id="ai_go">${showAI?'✨ 3 new AI ideas':'✨ Get 3 AI ideas'}</button><p class="hint">Quick ideas are estimates from a built-in list. AI ideas use 1 of your daily AI uses.</p>`);
  const keep=()=>{D.aiSched=$('#ai_sch').value.trim().slice(0,160);D.dislikes=$('#ai_dis').value.trim().slice(0,160);save()};
  $('#ai_sch').onchange=keep;$('#ai_dis').onchange=keep;
+ document.querySelectorAll('[data-sch]').forEach(b=>b.onclick=()=>{const v=b.dataset.sch==='night'?'Dinner 6pm first meal, lunch 1am on shift, breakfast 7am before bed':'Breakfast ~8am, lunch ~12pm, dinner ~6pm';$('#ai_sch').value=v;keep();toast(b.dataset.sch==='night'?'Night-shift schedule saved':'Day schedule saved')});
+ if(!showAI)aiIdeas={mid,day:cur,list:local,ai:0};
  document.querySelectorAll('[data-im]').forEach(b=>b.onclick=()=>{keep();ideasSheet(b.dataset.im)});
  const bindCards=()=>document.querySelectorAll('[data-il]').forEach(b=>b.onclick=()=>{const I=aiIdeas.list[+b.dataset.il];window.msPick=1;window.msThumb=null;
   msReview(mid,I.items.map(x=>msItem(x)),{title:`${esc(I.emoji||'🍽️')} ${esc(I.title)}`,src:'idea',back:m=>ideasSheet(m),backL:'← Back to ideas'})});
@@ -30,7 +133,7 @@ function ideasSheet(mid){mid=mid||nextMeal();const t=dayTotal(cur),left=Math.rou
   let r,j={};try{[r,j]=await msCall({mode:'ideas',ctx})}catch(e){}
   const list=r&&r.ok?(j.ideas||[]).filter(i=>i&&i.title&&(i.items||[]).some(x=>+x.grams>0)).map(i=>({...i,items:i.items.filter(x=>+x.grams>0)})):[];
   if(!list.length){b.disabled=false;$('#ai_res').innerHTML=`<div class="ai-msg">${r&&r.ok?'🤔 No ideas came back. Try again?':esc(aiErr(r,j,'Meal ideas'))}</div>`;return}
-  aiIdeas={mid,day:cur,list};D.aiSeen={[cur]:[...avoid,...list.map(i=>i.title)]};save();$('#ai_res').innerHTML=ideaCards(list);b.disabled=false;b.textContent='✨ 3 new ideas';bindCards()}}
+  aiIdeas={mid,day:cur,list,ai:1};D.aiSeen={[cur]:[...avoid,...list.map(i=>i.title)]};save();$('#ai_res').innerHTML=ideaCards(list);b.disabled=false;b.textContent='✨ 3 new ideas';bindCards()}}
 function ideaCards(list){return list.map((I,i)=>{const s=aiSum(I.items.map(x=>msItem(x)));return`<div class="ai-idea ai-c${i}"><div class="ai-it"><span class="ai-emo">${esc(I.emoji||'🍽️')}</span><div><b>${esc(I.title)}</b><small>${esc(I.why||'')}</small></div></div>
  <div class="ms-ch"><span class="ai-k">~${fE(s.k)}</span><span class="cp">P ${r0(s.p)}g</span><span class="cc">C ${r0(s.c)}g</span><span class="cf">F ${r0(s.f)}g</span><i class="ms-tag ai">estimate</i></div>
  <small class="mut">${I.items.map(x=>esc(msCap(x.name))).join(' · ')}</small><button class="btn ai-log" data-il="${i}">✅ Log this</button></div>`}).join('')}
