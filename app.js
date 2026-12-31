@@ -69,7 +69,7 @@ function entryFrom(food,ui,qty){const u=food.units[ui]||food.units[0],m=u.mult*q
 const fkey=f=>f.src+':'+(f.ref||f.name);
 /* ---------- clean display names (Lose It-style short name + subtitle) ---------- */
 const CN_PART=/^(breast|breasts|thigh|thighs|wing|wings|leg|legs|drumstick|drumsticks|loin|tenderloin|fillet|fillets|ribs?|liver|tenders?|strips?|nuggets?|patty|patties)$/i,
- CN_METH=/^(raw|cooked|roasted|boiled|grilled|fried|pan-fried|baked|steamed|broiled|braised|stewed|microwaved|toasted|canned|dried|frozen|smoked|rotisserie|scrambled|poached|dry roasted|oil roasted)$/i,
+ CN_METH=/^(raw|cooked|roasted|boiled|grilled|fried|pan-fried|deep-fried|deep fried|air fried|air-fried|oven-baked|breaded|baked|steamed|broiled|braised|stewed|microwaved|toasted|canned|dried|frozen|smoked|rotisserie|scrambled|poached|dry roasted|oil roasted)$/i,
  CN_NOISE=/^(broilers or fryers|meat only.*|meat and skin.*|flesh only|all classes|all grades|separable lean only|separable lean and fat|composite of trimmed retail cuts|trimmed to .*|year round average|ns as to .*|nfs|prepackaged|commercial|commercially prepared|prepared|regular|unprepared|ready-to-eat|ready-to-drink|rtd|not fortified|fortified|enriched|unenriched|without salt|with salt added|unsalted|plain|solids and liquids|drained solids|includes .*|from .*|for .*|with added .*|boneless|bone-in|skinless|ripe and slightly ripe|mature seeds|immature seeds|mixed species|domesticated|farmed|wild|fresh|dry mix|mix|powder|nutrition shake|dietary supplement)$/i,
  CN_FILL=/\b(naturally (and|&) artificially flavou?red|artificially flavou?red|naturally flavou?red|flavou?red (beverage|drink) mix|beverage mix|drink mix|dietary supplement|food supplement|ready to drink|ready-to-drink)\b/gi,
  CN_SIZE=/\(?\b\d+(?:[.,]\d+)?\s*(?:fl\.?\s*oz|oz|onz|g|gr|grams?|kg|mg|ml|cl|l|lbs?|ct|count|pk|pack|servings?|scoops?)\b\.?\)?|\b(?:protein|sugar)\s+\d+\s*g\b|\b\d+\s*[xX]\s*\d+\b/gi,
@@ -87,7 +87,7 @@ const CN_GENB=/^(peanut butter|almond butter|butter|milk|bread|cheese|yogurt|jui
 function cnBrandOf(f){const r=cnBrandOf0(f);return CN_GENB.test(r.trim())?'':r}
 function cnBrandOf0(f){const b=(f.brand||'').trim();if(b)return b;const segs=(f.name||'').split(/,\s*/);if(f.src==='usda'&&segs.length>1){const c=segs.find((x,i)=>i<3&&/[A-Z]{3}/.test(x.replace(/\(.*\)/,''))&&x.replace(/[^A-Za-z]/g,'')===x.replace(/[^A-Za-z]/g,'').toUpperCase().replace(/C(?=DONALD)/,'c')&&!/^(BBQ|NFS)$/.test(x));if(c){const z=c.replace(/[^A-Za-z]/g,'');return z.length<=4?c:cnTitle(c.toLowerCase())}if(segs.length>1&&f.dt!=='Survey (FNDDS)'&&!/^(nfs|meatless|with .*)$/i.test(segs[1])&&/^[A-Z][a-z]+ [A-Z][a-z]+/.test(segs[0])&&!/^(Fast Foods?|Restaurant)/i.test(segs[0]))return segs[0]}return''}
 function cleanName(f){if(!f||!f.name)return'';if(f._cn!==undefined)return f._cn;let n=String(f.name).replace(/[™®©]/g,'').replace(/(\w)- (\w)/g,'$1-$2').replace(/\s+/g,' ').trim();const raw=n;
- if(f.src==='custom'||f.src==='recipe'||f.src==='quick'||f.dish){try{Object.defineProperty(f,'_cn',{value:n,enumerable:false})}catch(e){}return n}
+ if(f.src==='custom'||f.src==='recipe'||f.src==='quick'||f.dish||f.gen){try{Object.defineProperty(f,'_cn',{value:n,enumerable:false})}catch(e){}return n}
  const baby=/^babyfood/i.test(n),brand=cnBrandOf(f),bl=brand.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
  const isB=t=>{const z=t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');return bl&&z&&(z===bl||bl.startsWith(z)&&z.length>3||z.startsWith(bl))};
  n=n.replace(CN_FILL,' ').replace(CN_SIZE,' ').replace(/\s*\(\s*\)/g,'').replace(/\s+/g,' ').replace(/\s+,/g,',').trim();
@@ -494,8 +494,8 @@ function openAdd(mid,q0=''){window.curMid=mid;sheet(`<h2>Add to ${esc(D.meals.fi
  let tmo;$('#s_q').oninput=e=>{clearTimeout(tmo);const q=e.target.value.trim();$('#s_stw').classList.toggle('hidden',!q&&!storeSel);if(!q)return showTab();instant(q,mid);tmo=setTimeout(()=>search(q,mid),300)};
  $('#s_q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(tmo);search(e.target.value.trim(),mid)}};
  $('#s_st').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;const s=STORES.find(x=>x.k===b.dataset.st);storeSel=storeSel===s?null:s;$('#s_st').querySelectorAll('button').forEach(x=>x.classList.toggle('on',storeSel?.k===x.dataset.st));const q=$('#s_q').value.trim();if(q||storeSel)search(q,mid);else showTab()};$('#s_scan').onclick=()=>scan(mid);$('#s_snap').onclick=()=>mealScan(mid,0);$('#s_new').onclick=()=>customFood(mid);$('#s_rec').onclick=()=>recipeSheet();if(q0){$('#s_q').value=q0;search(q0,mid)}else showTab()}
-function instant(q,mid){const R=$('#s_res'),ws=qWords(q);if(!ws.length||!R)return;const pool=[...STORELIB,...CONDLIB,...(typeof DISHLIB!=="undefined"?DISHLIB:[]),...(typeof FOODLIB!=="undefined"?FOODLIB:[]),...D.custom,...recFoods(),...Object.values(D.stats).map(s=>s.food).filter(f=>f&&f.src!=='recipe'),...Object.values(SC).flat()],seen=new Set();
- const L=pool.filter(f=>{const k=(f.name+'|'+(f.brand||'')).toLowerCase();if(seen.has(k))return false;seen.add(k);return(!storeSel||storeOf(f)===storeSel)&&fMatch(f,ws)}).map(f=>[f,relScore(f,ws,storeSel)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);L.splice(0,L.length,...rankTidy(L,ws).slice(0,12));
+function instant(q,mid){const R=$('#s_res'),ws=qWords(q),cm=parseCookMethod(q),mws=cm.meth&&cm.baseWs.length?cm.baseWs:ws;if(!ws.length||!R)return;const pool=[...STORELIB,...CONDLIB,...(typeof DISHLIB!=="undefined"?DISHLIB:[]),...(typeof FOODLIB!=="undefined"?FOODLIB:[]),...D.custom,...recFoods(),...Object.values(D.stats).map(s=>s.food).filter(f=>f&&f.src!=='recipe'),...Object.values(SC).flat()],seen=new Set();
+ const L=pool.filter(f=>{const k=(f.name+'|'+(f.brand||'')).toLowerCase();if(seen.has(k))return false;seen.add(k);return(!storeSel||storeOf(f)===storeSel)&&cookMatch(f,ws,cm)}).map(f=>[f,relScore(f,mws,storeSel,cm)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);L.splice(0,L.length,...rankTidy(L,mws,cm).slice(0,12));
  $('#s_tabs').querySelectorAll('button').forEach(b=>b.classList.remove('on'));if(!L.length){if(R.dataset.q!==q||!R.querySelector('.res')){R.dataset.q=q;R.innerHTML='<p class="mut srch"><span class="bcspin"></span> Searching…</p>'}return}R.dataset.q=q;cnDedupe(L);R.innerHTML=L.map(f=>resRow(f)).join('')+'<p class="mut" style="font-size:13px" id="s_more">Searching online…</p>';bindRes(L,mid,f=>pick(f,mid))}
 const svLbl=t=>{t=String(t).replace(/\s+,/g,',').replace(/\(\s*\(/g,'(');return t.replace(/\b[A-Z]{3,}\b/g,w=>w.toLowerCase())};
 const resRow=(f,extra='',mid=window.curMid)=>{const hs=D.stats[fkey(f)];if(hs&&hs.food&&hs.food.units&&hs.food.units[hs.ui]&&hs.qty>0){const e=entryFrom(hs.food,hs.ui,hs.qty),br=cnBrand(f);return`<div class="res qpr hist" data-i><div class="rtx"><b class="rnm" title="${esc(f.name)}">${esc(cleanName(f))}</b><div class="rsub"><small>${br?'<b class="rbr">'+esc(br)+'</b> · ':''}<span class="rsv">${esc(amtLbl(e))}</span> · ${fE(e.kcal)}${extra?' '+extra:''}</small></div></div><span class="qp">${qpHtml(mid,f)}</span></div>`}const u0=(f.dish&&unitsFor(f).find(u=>u.label==='regular'))||unitsFor(f)[0]||{label:'serving',mult:1},k=f.n.kcal*u0.mult,br=cnBrand(f),nm=cleanName(f);return`<div class="res qpr" data-i><div class="rtx"><b class="rnm" title="${esc(f.name)}">${esc(nm)}</b><div class="rsub"><small>${br?'<b class="rbr">'+esc(br)+'</b> · ':''}<span class="rsv">${esc(svLbl(u0.label==='serving'&&u0.note?u0.note:'1 '+u0.label))}</span> · ${fE(k)}${extra?' '+extra:''}</small></div></div><span class="qp">${qpHtml(mid,f)}</span></div>`};
@@ -606,19 +606,103 @@ const lev=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;let p=[...Array(b.le
 const ftoks=f=>{if(!f._tk)Object.defineProperty(f,'_tk',{value:norm((f.name||'')+' '+(f.brand||'')+' '+(f.syn||[]).join(' ')).replace(/(\d+)(?:\.\d+)?\s*%/g,' $1pct ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map(stem),enumerable:false});return f._tk};
 const wHit=(w,tk,last)=>{w=stem(w);if(tk.includes(w))return 3;if(tk.some(t=>t.startsWith(w)&&(last||w.length>=3)))return 2;if(w.length>=4&&tk.some(t=>lev(w,t.slice(0,Math.max(w.length,t.length>w.length+2?w.length:t.length)))<=(w.length>=7?2:1)))return 1;return 0};
 const fMatch=(f,ws)=>ws.length&&ws.every((w,i)=>wHit(w,ftoks(f),i===ws.length-1));
+/* Cooking-method aware search: understands air fried / air fryer, baked, roasted, grilled, pan fried, deep fried, fried, breaded, raw */
+function parseCookMethod(q){
+ const s=String(q||'').trim();let meth=null;
+ if(/\bair[\s-]*fr(?:ied|yer|y)\b/i.test(s))meth='airfried';
+ else if(/\bdeep[\s-]*fr(?:ied|y)\b/i.test(s))meth='deepfried';
+ else if(/\b(pan[\s-]*fr(?:ied|y)|saut[eé](?:ed)?|skillet)\b/i.test(s))meth='panfried';
+ else if(/\b(oven[\s-]*baked|baked|roasted)\b/i.test(s))meth='baked';
+ else if(/\b(grilled|broiled)\b/i.test(s))meth='grilled';
+ else if(/\b(raw|uncooked)\b/i.test(s))meth='raw';
+ else if(/\bfried\b/i.test(s))meth='fried';
+ const breaded=/\b(breaded|battered|coated|crispy|panko|crusted)\b/i.test(s);
+ const baseQ=s.replace(/\b(air[\s-]*fr(?:ied|yer|y)|deep[\s-]*fr(?:ied|y)|pan[\s-]*fr(?:ied|y)|oven[\s-]*baked|baked|roasted|grilled|broiled|fried|raw|uncooked|breaded|battered|coated|crispy|panko|crusted|saut[eé](?:ed)?|skillet|in\s+(?:the\s+)?air\s*fryer)\b/gi,' ').replace(/\s+/g,' ').trim();
+ const baseWs=qWords(baseQ);
+ let onlineQ=s;
+ if(meth==='airfried'&&baseQ)onlineQ=breaded?(baseQ+' breaded baked'):(baseQ+' roasted');
+ return{meth,breaded,baseQ,baseWs,onlineQ};
+}
+function cookMatch(f,ws,cm){
+ if(!cm||(!cm.meth&&!cm.breaded))return fMatch(f,ws);
+ const n0=((f.name||'')+' '+(f.brand||'')).toLowerCase();
+ if(/\b(coating|seasoning|breading|batter\s+mix)\b/.test(n0)&&!/\b(coating|seasoning|mix)\b/i.test(cm.baseQ))return false;
+ if(fMatch(f,ws))return true;
+ if(!cm.baseWs.length||!fMatch(f,cm.baseWs))return false;
+ const nm=(n0+' '+(f.syn||[]).join(' ')).toLowerCase();
+ const isBrd=/\b(breaded|battered|coated|panko|crusted)\b/.test(n0)||(f.dish&&/breaded|fast food|restaurant/i.test(f.usda||''));
+ const isFry=/\b(deep[\s-]*fried|fried)\b/.test(n0)&&!/\bair[\s-]*fried\b/.test(n0);
+ if(cm.meth==='airfried'){
+  if(!cm.breaded)return !isBrd&&!isFry&&!/\b(raw|uncooked|giblets)\b/.test(n0)&&(/\b(air[\s-]*fried|roasted|baked|dry heat|broiled|grilled|cooked)\b/.test(nm)||f.gen);
+  return isBrd&&(/\b(air[\s-]*fried|baked|from frozen|oven)\b/.test(nm)||!/\b(deep[\s-]*fried|fast food|restaurant)\b/.test(n0));
+ }
+ if(cm.meth==='baked')return /\b(baked|roasted|air[\s-]*fried|dry heat)\b/.test(nm);
+ if(cm.meth==='grilled')return /\b(grilled|broiled)\b/.test(nm);
+ if(cm.meth==='raw')return /\b(raw|uncooked)\b/.test(nm);
+ if(cm.meth==='fried'||cm.meth==='deepfried')return isFry||isBrd;
+ return true;
+}
+function cookScore(f,cm){
+ if(!cm||(!cm.meth&&!cm.breaded))return 0;
+ const n0=(f.name||'').toLowerCase(),nm=(n0+' '+(f.syn||[]).join(' ')+' '+(f.usda||'')).toLowerCase();
+ const isMix=/\b(coating|seasoning|breading|mix|crumbs|flour)\b/.test(n0)&&!/\b(coating|seasoning|mix)\b/i.test(cm.baseQ);
+ if(isMix)return -90;
+ const isAir=/\bair[\s-]*fried\b/.test(n0);
+ const isBrd=/\b(breaded|battered|coated|panko|crusted|nugget|platter|fast food|restaurant)\b/.test(n0)||(f.dish&&/breaded|fast food|restaurant/i.test(f.usda||''));
+ const isFry=/\b(deep[\s-]*fried|fried)\b/.test(n0)&&!isAir;
+ const isBake=/\b(roasted|baked|dry heat|broiled|oven)\b/.test(n0);
+ const isGrl=/\b(grilled|broiled)\b/.test(n0);
+ const isRaw=/\b(raw|uncooked)\b/.test(n0);
+ let s=0;
+ if(cm.meth==='airfried'){
+  if(!cm.breaded){
+   if(isAir&&!isBrd)s+=85;
+   else if(isBake&&!isBrd&&!isFry)s+=40;
+   else if(isGrl&&!isBrd)s+=24;
+   if(isBrd)s-=65;
+   if(isFry)s-=60;
+   if(isRaw)s-=40;
+   if(f.branded||f.src==='off')s-=22;
+   if(/\bgiblets\b/.test(n0))s-=50;
+   if(/^chicken$/i.test(cm.baseQ)&&/\bbreast\b/.test(n0))s+=6;
+   if(/^fries$/i.test(cm.baseQ)&&/\bsweet\b/.test(n0))s-=6;
+  }else{
+   if(isAir&&isBrd)s+=85;
+   else if(isBrd&&(isBake||/\bfrom frozen\b/.test(nm))&&!/\b(fast food|restaurant|deep)\b/.test(nm))s+=42;
+   else if(isBrd)s+=10;
+   else s-=35;
+   if(/\b(fast food|restaurant|deep[\s-]*fried)\b/.test(nm))s-=45;
+  }
+ }else if(cm.meth==='baked'){
+  if(isBake)s+=38;else if(isAir)s+=20;
+  if(isFry)s-=40;if(isRaw)s-=30;
+  if(isBrd&&!cm.breaded)s-=30;
+ }else if(cm.meth==='grilled'){
+  if(isGrl)s+=38;if(isFry)s-=40;if(isRaw)s-=30;
+  if(isBrd&&!cm.breaded)s-=35;
+ }else if(cm.meth==='raw'){
+  if(isRaw)s+=40;if(isBake||isGrl||isFry||isAir)s-=30;
+ }else if(cm.meth==='fried'||cm.meth==='deepfried'){
+  if((isFry||isBrd)&&!isAir)s+=32;if(isAir)s-=20;if(isRaw)s-=35;
+ }else if(cm.meth==='panfried'){
+  if(/\b(pan[\s-]*fried|fried|saut)/i.test(n0)&&!isAir)s+=30;if(isRaw)s-=30;
+ }
+ if(cm.breaded&&cm.meth!=='airfried'){s+=isBrd?30:-22}
+ return s;
+}
 const EMO=[[/taco/,'🌮'],[/burrito|enchilada|wrap\b/,'🌯'],[/sushi|california roll/,'🍣'],[/pho|ramen|noodle soup/,'🍜'],[/hotdog/,'🌭'],[/fries|french fr/,'🍟'],[/burger/,'🍔'],[/pizza/,'🍕'],[/pancake/,'🥞'],[/waffle/,'🧇'],[/sandwich|blt|sub\b/,'🥪'],[/salad|coleslaw|slaw/,'🥗'],[/curry/,'🍛'],[/stew|chili|soup/,'🍲'],[/fried rice|stir fr|teriyaki|pad thai|orange chicken/,'🥡'],[/quesadilla|nacho/,'🧀'],[/smoothie|shake/,'🥤'],[/parfait/,'🍨'],[/lasagna/,'🍝'],[/nugget|fried chicken|wing/,'🍗'],[/bagel/,'🥯'],[/pretzel/,'🥨'],[/popcorn/,'🍿'],[/shrimp/,'🍤'],[/grape/,'🍇'],[/blueberr/,'🫐'],[/strawberr/,'🍓'],[/cucumber|pickle/,'🥒'],[/pepper\b|jalape/,'🌶️'],[/tofu/,'🧈'],[/butter\b/,'🧈'],[/water\b/,'💧'],[/tea\b/,'🍵'],[/wine|beer/,'🍷'],[/melon|watermelon/,'🍉'],[/pineapple/,'🍍'],[/peach/,'🍑'],[/cherr/,'🍒'],[/lemon|lime/,'🍋'],[/mushroom/,'🍄'],[/onion|garlic/,'🧅'],[/hummus|chickpea/,'🫘'],[/oatmeal|oats/,'🥣'],[/scrambled|omelet/,'🍳'],[/mashed|potato/,'🥔'],[/pork roast|pot roast|roast beef|meatloaf/,'🍖'],[/coffee|latte|espresso/,'☕'],[/yogurt/,'🥣'],[/maccheese|pasta|spaghetti|noodle/,'🍝'],[/chicken|turkey/,'🍗'],[/beef|steak|burger/,'🥩'],[/pork|bacon|ham|sausage|hotdog/,'🥓'],[/fish|salmon|tuna|shrimp/,'🐟'],[/egg/,'🥚'],[/cheese|queso|velveeta/,'🧀'],[/milk|yogurt/,'🥛'],[/bread|bagel|tortilla|toast/,'🍞'],[/banana/,'🍌'],[/apple/,'🍎'],[/orange|mandarin/,'🍊'],[/berr/,'🍓'],[/lettuce|salad|spinach|kale/,'🥬'],[/potato|fries/,'🥔'],[/rice/,'🍚'],[/pizza/,'🍕'],[/cookie/,'🍪'],[/chocolate|candy/,'🍫'],[/ice cream/,'🍨'],[/cake|muffin|donut/,'🧁'],[/ketchup|tomato/,'🍅'],[/mustard|mayo|sauce|dressing|condiment/,'🥫'],[/soda|juice|drink/,'🥤'],[/nut|almond|peanut/,'🥜'],[/cereal|oat/,'🥣'],[/bean/,'🫘'],[/corn/,'🌽'],[/avocado/,'🥑'],[/carrot/,'🥕'],[/broccoli/,'🥦']];
 const emoOf=f=>{if(f.emo)return f.emo;const t=norm(f.name+' '+(f.brand||''));return(EMO.find(([r])=>r.test(t))||[0,'🍽️'])[1]};
 const qWords=q=>norm(q).replace(/(\d+)(?:\.\d+)?\s*%/g,' $1pct ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>1&&!/^(and|with|the|of)$/.test(w)).map(typoFix);
 const TYPO=['banana','chicken','salmon','oatmeal','potato','yogurt','broccoli','avocado','spinach','cheese','tomato','almond','strawberry','blueberry','pineapple','watermelon','tortilla','sandwich','spaghetti','burrito','lasagna','zucchini','cucumber','lettuce','turkey','shrimp','protein','sausage','pancake','cereal','granola'],typoFix=w=>{if(w.length<5)return w;const s=stem(w);if(TYPO.some(t=>stem(t)===s))return w;const t=TYPO.find(t=>lev(s,stem(t))===1);return t||w};
 const stem=w=>w.replace(/(ies)$/,'y').replace(/(es|s)$/,'');
 function genBrandFix(f,qw){if(f._gb||!f.brand||!f.name)return;Object.defineProperty(f,'_gb',{value:1,enumerable:false});const bw=qWords(f.brand);if(bw.length&&bw.every(w=>qw.includes(w))&&f.name.trim().split(/\s+/).length<=2&&!STORES.some(s=>s.m.test(f.brand))){f.name=f.brand.charAt(0).toUpperCase()+f.brand.slice(1).toLowerCase()+', '+f.name.toLowerCase();f.brand='';if(f._tk)delete f._tk}}
-function relScore(f,ws,store){genBrandFix(f,ws);const nm=(f.name||'').toLowerCase(),seg=nm.split(',')[0].trim(),toks=nm.replace(/[^a-z0-9 ]/g,' ').split(/\s+/).map(stem);let s=0;const hs=D.stats[fkey(f)];if(hs&&hs.food)s+=14+Math.min(hs.count||1,15)*1.5+(hs.last&&Date.now()-hs.last<12096e5?6:0);if(D.fav.includes(fkey(f)))s+=8;if(D.custom.includes(f))s+=6;
+function relScore(f,ws,store,cm){genBrandFix(f,ws);const nm=(f.name||'').toLowerCase(),seg=nm.split(',')[0].trim(),toks=nm.replace(/[^a-z0-9 ]/g,' ').split(/\s+/).map(stem);let s=0;const hs=D.stats[fkey(f)];if(hs&&hs.food)s+=14+Math.min(hs.count||1,15)*1.5+(hs.last&&Date.now()-hs.last<12096e5?6:0);if(D.fav.includes(fkey(f)))s+=8;if(D.custom.includes(f))s+=6;
  const tk=ftoks(f),bt=norm(f.brand||'').split(/[^a-z0-9]+/).map(stem);let hitAll=ws.length>0,bq=0;ws.forEach((w,i)=>{const h=wHit(w,tk,i===ws.length-1);if(h===3)s+=10;else if(h===2)s+=7;else if(h===1)s+=5;else{s-=6;hitAll=false}if(bt.includes(stem(w)))bq=1});if(hitAll)s+=15;
  if(ws.length&&stem(seg)===stem(ws.join(' ')))s+=8;if(/\braw\b/.test(nm))s+=3;if(/dehydrated|powder|babyfood|chips|candied|canned in heavy|frozen dessert/.test(nm))s-=4;
  if(f.cond)s+=6;if(f.dt==='SR Legacy')s+=2;if(f.src==='custom')s+=6;
  if(f.cur)s+=40;if(f.dish){s+=8+(f.pop?14:0);const nt=(f.name||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).map(stem);if(ws.every(w=>nt.some(t=>t.startsWith(stem(w)))))s+=10}if(store){if(storeOf(f)===store)s+=25+(store.m&&store.m.test(f.brand||'')?12:0);else s-=30}else if((f.branded||f.src==='off')&&!bq)s-=12;else if(bq&&/box|dinner|as packaged|maccheese/.test(norm(nm)))s+=4;
  if(ws.length){const lw=stem(ws[ws.length-1]),last=stem((seg.replace(/[^a-z0-9 ]/g,' ').trim().split(/\s+/).pop())||'');if(last===lw)s+=6;else if(/\b(pickles?|crumbs?|flour|mix|seasoning|sauce|spread|creamer|kit|shells?)\b/.test(nm)&&!ws.some(w=>/pickle|crumb|flour|mix|season|sauce|spread|cream|kit|shell/.test(w)))s-=25}
- if(f._sr!=null)s+=Math.max(0,8-f._sr/5);return s+simBoost(f,ws)-Math.min(nm.length,120)/40}
+ if(f._sr!=null)s+=Math.max(0,8-f._sr/5);return s+cookScore(f,cm)+simBoost(f,ws)-Math.min(nm.length,120)/40}
 /* Similarity rule: base foods whose name starts with the query rank above dishes that only contain it; a query word used as a modifier ("Ramen with pork and egg") is penalized; foods like ones you logged or starred get a lift. */
 const STAPLE=new Set('egg,egg white,chicken,chicken breast,chicken thigh,rice,white rice,brown rice,banana,milk,bread,oatmeal,oat,salmon,apple,cheese,potato,sweet potato,beef,ground beef,steak,pork,turkey,tuna,shrimp,tofu,pasta,yogurt,greek yogurt,avocado,orange,strawberry,blueberry,grape,broccoli,spinach,carrot,bean,black bean,chickpea,almond,butter,peanutbutter,tortilla,bacon,ham,corn,tomato,lettuce,cucumber,onion,peach,pear,mango,pineapple,watermelon,cottage cheese,cheddar cheese,hummus,olive oil,popcorn,bagel,cereal,granola,lentil,quinoa'.split(',').map(x=>x.split(' ').map(stem).join(' ')));
 const segOf=f=>norm((f.name||'').split(',')[0]).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map(stem);
@@ -638,7 +722,7 @@ const srcRank=f=>{if(['custom','recipe','ai','quick'].includes(f.src))return -1;
 const brandKey=f=>norm(f.brand||'').replace(/[^a-z0-9]/g,'').replace(/^(usda|aiestimate)$/,'');
 /* Collapse near-duplicates: same cleaned name (case-insensitive) + same brand + calories within 15% (or 20 kcal). Keeps the earliest slot but swaps in the best source. User-made foods are never collapsed; built-in curated foods (with real servings) win, then Foundation/SR, FNDDS, Branded, OFF. */
 function dedupe(L){const out=[],groups=new Map();L.forEach(f=>{if(!f)return;const r=srcRank(f);if(r===-1){out.push(f);return}const k=cleanName(f).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+'|'+brandKey(f),kc=+(f.n&&f.n.kcal)||0;const g=(groups.get(k)||[]).find(x=>{const a=+(out[x].n&&out[x].n.kcal)||0;return Math.abs(a-kc)<=Math.max(20,0.15*Math.max(a,kc))});if(g!==undefined){if(r<srcRank(out[g]))out[g]=f;return}groups.set(k,[...(groups.get(k)||[]),out.length]);out.push(f)});return out}
-function rankTidy(L,ws){L=dedupe(L);if(isStapleQ(ws)){/* plain staple searches lead with the plain food, not a prepared dish */const nd=L.filter(f=>f&&!f.dish).slice(0,3),ns=new Set(nd);if(nd.length)L=[...nd,...L.filter(f=>!ns.has(f))]}{/* generic-first: unless the query names a brand, a branded item doesn't lead when a generic food matching every query word is close behind */const isBr=f=>f&&(f.branded||f.src==='off'||f.src==='store');const brQ=f=>{const b=norm((f.brand||'')+' '+(f.owner||'')).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2);return ws.some(w=>b.includes(norm(w).trim()))};if(L.length&&isBr(L[0])&&!brQ(L[0])){const j=L.slice(1,8).findIndex(f=>{if(isBr(f)||f.dish)return false;const t=cleanName(f).toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).map(stem);return ws.every(w=>t.includes(stem(w.toLowerCase())))});if(j>=0){const g=L[j+1];L=[g,...L.filter(x=>x!==g)]}}}if(!isStapleQ(ws)){const ex=L.some(f=>!fuzzyOnly(f,ws));const d=L.filter(f=>f&&f.dish&&(!ex||!fuzzyOnly(f,ws))).slice(0,6),ds=new Set(d);L=[...d,...L.filter(f=>!ds.has(f))]}const out=[],used=new Set(),k=f=>segOf(f).join(' ');
+function rankTidy(L,ws,cm){L=dedupe(L);if(isStapleQ(ws)){/* plain staple searches lead with the plain food, not a prepared dish */const nd=L.filter(f=>f&&!f.dish).slice(0,3),ns=new Set(nd);if(nd.length)L=[...nd,...L.filter(f=>!ns.has(f))]}{/* generic-first: unless the query names a brand, a branded item doesn't lead when a generic food matching every query word is close behind */const isBr=f=>f&&(f.branded||f.src==='off'||f.src==='store');const brQ=f=>{const b=norm((f.brand||'')+' '+(f.owner||'')).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2);return ws.some(w=>b.includes(norm(w).trim()))};if(L.length&&isBr(L[0])&&!brQ(L[0])){const j=L.slice(1,8).findIndex(f=>{if(isBr(f)||f.dish)return false;const t=cleanName(f).toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).map(stem);return ws.every(w=>t.includes(stem(w.toLowerCase())))});if(j>=0){const g=L[j+1];L=[g,...L.filter(x=>x!==g)]}}}if(!isStapleQ(ws)&&!(cm&&cm.meth)){const ex=L.some(f=>!fuzzyOnly(f,ws));const d=L.filter(f=>f&&f.dish&&(!ex||!fuzzyOnly(f,ws))).slice(0,6),ds=new Set(d);L=[...d,...L.filter(f=>!ds.has(f))]}const out=[],used=new Set(),k=f=>segOf(f).join(' ');
  L.forEach((f,i)=>{if(used.has(f))return;out.push(f);used.add(f);if(i>=12)return;const key=k(f);L.slice(i+1,30).forEach(g=>{if(!used.has(g)&&k(g)===key){out.push(g);used.add(g)}})});return out}
 /* Unified food library (Supabase): Postgres full-text + trigram search over USDA (Foundation, SR Legacy, FNDDS, popular Branded) and popular Open Food Facts US products. Falls back to the live USDA/OFF APIs, then local-only results. */
 const LIB_SB='https://mbmeftdocjazdrgpeftu.supabase.co',LIB_AK='sb_publishable__FA1ABf79m6khS0isPDlmQ_2fXh9CKN';
@@ -662,22 +746,22 @@ async function offQ(q,tag){const F='code,product_name,brands,stores,nutriments,s
  const[a,b]=await Promise.all([legacy,v2]);const out=[...(a||[]),...(b||[])];return out.length||a?out:null}
 const SC={};let SIG=null;const expQ=q=>{const n=norm(q);if(!/maccheese/.test(n))return[];return['shells cheese','macaroni cheese'].map(x=>n.replace(/maccheese/,x).replace(/\s+/g,' ').trim())};
 async function search(q,mid){const R=$('#s_res');if(!R)return;q=(q||'').trim();const st0=STORES.find(s=>s.re.test(q))||storeSel;if(!q&&!st0)return;
- const rest=q.replace(st0?new RegExp(st0.re.source,'gi'):/$^/,' ').replace(/\s+/g,' ').trim(),ws=qWords(rest);
+ const rest=q.replace(st0?new RegExp(st0.re.source,'gi'):/$^/,' ').replace(/\s+/g,' ').trim(),ws=qWords(rest),cm=parseCookMethod(rest),mws=cm.meth&&cm.baseWs.length?cm.baseWs:ws,oq=cm.onlineQ||rest;
  if(R.dataset.q!==q||!R.querySelector('.res')){R.dataset.q=q;R.innerHTML='<p class="mut srch"><span class="bcspin"></span> Searching…</p>'}if(!SC[(st0?.k||'')+':'+rest.toLowerCase()]){SIG?.abort();SIG=new AbortController()}
  $('#s_tabs').querySelectorAll('button').forEach(b=>b.classList.remove('on'));
- const lq=rest.toLowerCase(),loc=st0?STORELIB.filter(f=>storeOf(f)===st0&&fMatch(f,ws)):[...STORELIB,...CONDLIB,...(typeof DISHLIB!=="undefined"?DISHLIB:[]),...(typeof FOODLIB!=="undefined"?FOODLIB:[]),...D.custom,...recFoods(),...Object.values(D.stats).map(s=>s.food).filter(f=>f&&f.src!=='recipe')].filter(f=>fMatch(f,ws));
+ const lq=rest.toLowerCase(),loc=st0?STORELIB.filter(f=>storeOf(f)===st0&&cookMatch(f,ws,cm)):[...STORELIB,...CONDLIB,...(typeof DISHLIB!=="undefined"?DISHLIB:[]),...(typeof FOODLIB!=="undefined"?FOODLIB:[]),...D.custom,...recFoods(),...Object.values(D.stats).map(s=>s.food).filter(f=>f&&f.src!=='recipe')].filter(f=>cookMatch(f,ws,cm));
  const ck=(st0?.k||'')+':'+lq;let list=[],err='',bad=0;
  if(SC[ck])list=SC[ck];else{
   const jobs=[];
   if(st0){jobs.push(srvQ(st0.bn+' '+rest).then(r=>{if(r==null)bad=1;return r||[]}));const req=ws.map(w=>'+'+w).join(' ');st0.usda.forEach(b=>jobs.push(usdaQ(b+' '+req,'Branded').then(r=>r.length||!ws.length?r:usdaQ(b+' '+rest,'Branded')).catch(e=>{err+=e.message;return[]})));
    0}
-  else{jobs.push(srvQ(rest).then(r=>{if(r==null)bad=1;return r&&r.length?r:Promise.all([offQ(rest).then(r=>{if(r==null)bad=1;return r||[]}),usdaQ(rest,'Foundation,SR Legacy').catch(e=>{err+=e.message;return[]}),usdaQ(rest,'Branded').catch(e=>{err+=e.message;return[]})]).then(a=>{const L=a.flat();if(L.length)bad=0;return L})}),...expQ(rest).map(x=>usdaQ(x,'Branded').catch(()=>[])))}
+  else{jobs.push(srvQ(oq).then(r=>{if(r==null)bad=1;return r&&r.length?r:Promise.all([offQ(oq).then(r=>{if(r==null)bad=1;return r||[]}),usdaQ(oq,'Foundation,SR Legacy').catch(e=>{err+=e.message;return[]}),usdaQ(oq,'Branded').catch(e=>{err+=e.message;return[]})]).then(a=>{const L=a.flat();if(L.length)bad=0;return L})}),...expQ(rest).map(x=>usdaQ(x,'Branded').catch(()=>[])))}
   const acc=[];jobs.forEach(j=>j.then(r=>{if(!r||!r.length||($('#s_q')?.value.trim()||'')!==q)return;acc.push(...r);SC['~'+ck]=acc;instant(q,mid)},()=>{}));
   list=(await Promise.all(jobs)).flat();delete SC['~'+ck];bad=bad||(!!err&&!list.length);if(st0&&list.filter(f=>storeOf(f)===st0).length<8){const oj=st0?[...st0.ob.slice(0,2).map(b=>offQ(rest,['brands',b])),offQ(rest,['stores',st0.os])]:[offQ(rest)];list=list.concat(...(await Promise.all(oj)).map(x=>x||[]))}if(list.length)SC[ck]=list}
  if(($('#s_q')?.value.trim()||'')!==q)return;
  const seen=new Set();let all=[...loc,...list].filter(f=>{const k=fkey(f),k2=(f.name+'|'+(f.brand||'')).toLowerCase();if(seen.has(k)||seen.has(k2))return false;seen.add(k);seen.add(k2);return true});
  const hits=f=>ws.filter((w,i)=>wHit(w,ftoks(f),i===ws.length-1)).length;
- const lset=new Set(loc);all=all.map(f=>[f,relScore(f,ws,st0)+(lset.has(f)&&!fuzzyOnly(f,ws)&&!(isStapleQ(ws)&&(!headMatch(f,ws)||storeOf(f)))?1000:0)]).filter(([f,s])=>!st0||(storeOf(f)===st0&&(!ws.length||hits(f)>=(ws.length<=2?ws.length:ws.length-1)))).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);all=rankTidy(all,ws).slice(0,40);
+ const lset=new Set(loc);all=all.map(f=>[f,relScore(f,mws,st0,cm)+(lset.has(f)&&!fuzzyOnly(f,mws)&&!(isStapleQ(mws)&&(!headMatch(f,mws)||storeOf(f)))?(cm.meth?40:1000):0)]).filter(([f,s])=>!st0||(storeOf(f)===st0&&(!ws.length||hits(f)>=(ws.length<=2?ws.length:ws.length-1)))).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);all=rankTidy(all,mws,cm).slice(0,40);
  let note='';if(st0&&!all.length&&ws.length){note=`<div class="nomatch"><div>No ${esc(st0.lbl)} match for “${esc(rest)}” yet.<small>Add it once from the label and it stays in My Foods.</small></div><div class="row"><button class="btn sm" id="nm_scan">📷 Scan it</button><button class="btn sm alt" id="nm_add">+ Add it</button></div></div><p class="mut" style="font-size:13px;margin:10px 2px 4px">General results</p>`;
   const gk=':'+lq;let g=SC[gk];if(!g){g=(await Promise.all([usdaQ(rest,'Foundation,SR Legacy').catch(()=>[]),usdaQ(rest,'Branded').catch(()=>[])])).flat();SC[gk]=g}
   if(($('#s_q')?.value.trim()||'')!==q)return;all=g.map(f=>[f,relScore(f,ws,null)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,30)}
