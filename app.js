@@ -13,7 +13,8 @@ const Store={backend:{load:()=>JSON.parse(localStorage.getItem(KEY)||'{}'),save:
 let D=Store.load();if(!D.done||typeof D.done!=='object')D.done={};
 /* one-time: exercise/step calories no longer added to budget by default */
 if(!D.noAddBackV1){D.exAddBack=false;D.stepsAddBack=false;D.noAddBackV1=1;try{Store.save(D)}catch(e){}}
-if(D.fx===undefined&&D.noFx===undefined){D.noFx=true;D.fx=false}
+/* v98: restore the original default animation behavior for data affected by v97's forced default */
+if(!D.wheelFxV98){if(D.fx===false&&D.noFx===true){delete D.fx;delete D.noFx}D.wheelFxV98=1}
 /* migrate old Breakfast/Lunch/Dinner names to neutral meals (ids and logs kept) */
 {const old={b:'Breakfast',l:'Lunch',d:'Dinner'},nw={b:'Meal 1',l:'Meal 2',d:'Meal 3'};D.meals.forEach(m=>{if(old[m.id]===m.name)m.name=nw[m.id]});
  if(!D.meals.some(m=>m.id==='s'))D.meals.push({id:'s',name:'Snacks'});
@@ -296,24 +297,14 @@ function bindSteps(re){document.querySelectorAll('.sgedit').forEach(e=>e.onclick
  const ab=$('#sp_ab');if(ab)ab.onchange=e=>{D.stepsAddBack=e.target.checked;save();re()}}
 function instNudge(){if(standalone||(typeof localStorage!=='undefined'&&localStorage.getItem('mhh-hidinst')))return'';
  return`<div class="card instn" id="instN"><span>📲</span><div><b>Add to Home Screen</b><small>Faster launch, and it works offline</small></div><button class="x" id="instX" aria-label="Dismiss">✕</button></div>`}
-function today(){const view=tab+'|'+cur,soft=lastView===view&&V.children.length,sy=window.scrollY;lastView=view;const t=dayTotal(cur),b=budget(),ex=exTotal(cur),exc=(D.exAddBack?ex-stepCredit(cur):0)+stepCredit(cur),net=t.kcal-exc,left=b-net,g=macroGoal(),L=dayLog(cur),X=exList(cur);
- const pct=Math.min(100,Math.max(0,(net/(b||1))*100)),over=left<0;
+function today(){const view=tab+'|'+cur,soft=lastView===view&&V.children.length,sy=window.scrollY;prevRA=soft?[...V.querySelectorAll('.ra')].map(r=>r.style.strokeDashoffset):null;prevGT=soft?[...V.querySelectorAll('.gt')].map(r=>r.style.opacity):null;lastView=view;const t=dayTotal(cur),b=budget(),ex=exTotal(cur),exc=(D.exAddBack?ex-stepCredit(cur):0)+stepCredit(cur),net=t.kcal-exc,left=b-net,g=macroGoal(),L=dayLog(cur),X=exList(cur);
  const wOz=D.water[cur]||0,wG=wGoal(),stN=D.steps[cur]||0;
  const wtRec=D.weights.find(w=>w.date===cur)||[...D.weights].sort((a,b)=>a.date<b.date?-1:1).pop();
  const exMin=X.reduce((s,x)=>s+(+x.min||0),0);
  const top=Object.values(D.stats).filter(s=>s&&s.food&&s.food.src!=='quick').sort((a,b)=>(D.fav.includes(fkey(b.food))-D.fav.includes(fkey(a.food)))||(b.last-a.last)||(b.count-a.count)).slice(0,8);
  const nm=nextMeal();
- const mBar=(lbl,v,gl,col)=>`<div class="td-m"><div class="td-mh"><span>${lbl}</span><b>${r0(v)} / ${r0(gl)}g</b></div><div class="td-mbar"><i style="width:${Math.min(100,v/(gl||1)*100)}%;--mc:${col}"></i></div></div>`;
  V.innerHTML=`<div class="logcol">
-  <div class="card td-sum">
-   <div class="td-top">
-    <div class="td-left"><b class="${over?'over':''}">${eN(Math.abs(left)).toLocaleString()}</b><small>${over?eU()+' over budget':eU()+' left today'}</small></div>
-    <div class="td-meta"><div><b>${eN(t.kcal).toLocaleString()}</b> eaten</div><div>${eN(b).toLocaleString()} goal${exc?' · +'+eN(exc)+' ex':''}</div></div>
-   </div>
-   <div class="td-bar${over?' over':''}"><i style="width:${pct}%"></i></div>
-   <div class="td-macros">${mBar('Protein',t.p,g.p,'#3b82f6')}${mBar('Carbs',t.c,g.c,'#eab308')}${mBar('Fat',t.f,g.f,'#ec4899')}</div>
-   <button class="td-det" id="ndTap">Nutrition details ›</button>
-  </div>
+  ${heroRings(t,b,exc,left)}
   <div class="qa-grid">
    <button class="qa-btn pri" id="qa_food"><span>🍽️</span>+ Food</button>
    <button class="qa-btn" id="qa_scan"><span>▦</span>Scan</button>
@@ -337,8 +328,8 @@ function today(){const view=tab+'|'+cur,soft=lastView===view&&V.children.length,
  ${es.length?`<div class="mlist">${es.map(e=>`<div class="miw"><button class="mibg" data-rm="${m.id}|${e.id}" tabindex="-1" aria-hidden="true">🗑️ Remove</button><div class="mi" data-edit="${m.id}|${e.id}"><div class="min">${esc(cleanName(e.food))}<small>${esc([cnBrand(e.food),amtLbl(e)].filter(Boolean).join(' · '))}</small></div><b class="kc">${eN(e.kcal).toLocaleString()}</b></div></div>`).join('')}</div>`:''}
  <button class="madd" data-add="${m.id}" aria-label="Add food to ${esc(m.name)}">＋ Add food</button></div>`}).join('')}
  <button class="card noterow" id="noteRow"><span>📝 Notes for the day</span><span class="mut">${D.notes[cur]?esc(D.notes[cur].slice(0,28))+(D.notes[cur].length>28?'…':''):'Add'} ›</span></button>${instNudge()}</div>`;
- V.classList.add('noanim');pageTitle();if(soft)window.scrollTo(0,sy);
- $('#ndTap')&&($('#ndTap').onclick=ndSheet);
+ V.classList.toggle('noanim',!!soft);animRings();pageTitle();if(soft)window.scrollTo(0,sy);
+ V.querySelectorAll('[data-xa]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const w=b.dataset.xa==='w',o=w?D.water:D.steps,d=cur,p=o[d]||0;o[d]=p+(w?8:1000);save();render();toastU(w?'💧 +'+cupLbl()+' water':'👟 +1,000 steps',()=>{o[d]=p;save();render()})});V.querySelectorAll('[data-xs]').forEach(b=>b.onclick=()=>b.dataset.xs==='w'?waterSheet():stepsSheet());$('#ndTap')&&($('#ndTap').onclick=ndSheet);$('#ndHint')&&($('#ndHint').onclick=ndSheet);
  $('#qa_food').onclick=()=>openAdd(nm);
  $('#qa_scan').onclick=()=>scan(nm);
  $('#qa_ex').onclick=()=>quickExSheet();
@@ -357,7 +348,7 @@ function today(){const view=tab+'|'+cur,soft=lastView===view&&V.children.length,
  V.querySelectorAll('[data-edit]').forEach(el=>el.onclick=()=>editEntry(...el.dataset.edit.split('|')));
  V.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeEntry(...b.dataset.rm.split('|')));
  if(window.bindSwipe)bindSwipe();
- $('#copyDay').onclick=()=>copyYesterday()}
+ $('#copyDay').onclick=()=>{const y=D.log[addDays(cur,-1)]||{};let n=0;const ids=[];Object.entries(y).forEach(([m,es])=>(es||[]).forEach(e=>{const x={...e,id:uid()};delete x.ph;addEntry(m,x);ids.push([m,x.id]);n++}));if(!n)return toast('Nothing logged the day before');render();toastU('Copied '+n+' item'+(n>1?'s':''),()=>{ids.forEach(([m,id])=>{const a=dayLog(cur)[m]||[];const i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1)});save();render()})};}
 function checkCard(X){const t=logicalToday(),g=D.gym[cur],gd=gymDay(cur),on=doneDay(cur),S=streaks(),fut=cur>t;
  return`<div class="card chk"><div class="chr"><span class="che">✅</span><div class="cht"><b>Done Logging</b><small class="mut">Streak ${S.done.cur} · Best ${S.done.best}</small></div><button id="doneT" class="sw${on?' on':''}" role="switch" aria-checked="${on}" aria-label="Done logging" ${fut?'disabled':''}><i></i></button></div>
  <div class="chr"><span class="che">💪</span><div class="cht"><b>Gym</b><small class="mut">${gd?'Counted '+(cur===t?'today':nice(cur)):S.gym.cur+' week streak'}</small></div>${gd?'<span class="chok">✓</span>':`<button class="pill on" id="chGym" ${fut?'disabled':''}>Check in</button>`}</div>
@@ -913,7 +904,7 @@ function detectCookKey(f,prof){
 }
 function quickWeightSheet(){
  const day=cur,prev=D.weights.find(w=>w.date===day),last=[...D.weights].sort((a,b)=>a.date<b.date?-1:1).pop();
- const val=prev?fromLb(prev.lb):(last?fromLb(last.lb):'');
+ const val=prev?r1(wgDisp(prev.lb)):(last?r1(wgDisp(last.lb)):'');
  sheet(`<h2>⚖️ Log weight</h2><p class="mut" style="margin-top:0">${nice(day)}</p>
   <label>Weight (${wU()})</label><input id="qw_v" type="number" inputmode="decimal" step="0.1" value="${val}" placeholder="e.g. 185.0" style="font-size:22px;min-height:52px;font-weight:700">
   <button class="btn" id="qw_go" style="margin-top:12px">Save weight</button><button class="btn alt" data-close="1">Cancel</button>`);
@@ -944,8 +935,8 @@ function servingSheet(f,ui,qty,mid,onSave,onDel,ctx){let L=unitsFor(f);let touch
  ${(()=>{const cp=cookProfileFor(f);if(!cp)return'';const dk=detectCookKey(f,cp);return`<div class="cm-box" id="v_cm"><div class="cm-lbl"><span>Cooking method</span><small>USDA data</small></div><div class="cm-pills" id="v_cmp">${cp.opts.map(o=>`<button type="button" class="cm-pill${o.k===dk?' on':''}" data-cm="${o.k}">${esc(o.lbl)}</button>`).join('')}</div><div class="cm-oil"><div class="cm-lbl"><span>Oil add-on (optional)</span></div><div class="cm-pills" id="v_oil">${OIL_ADDONS.map(o=>`<button type="button" class="cm-pill${o.k==='none'?' on':''}" data-oil="${o.k}">${esc(o.lbl)}</button>`).join('')}</div></div></div>`})()}
  <div class="wheels vwheels"><div class="wcol"><div class="wh" id="vw_a"></div><span>amount</span></div><div class="wcol"><div class="wh whu" id="vw_u"></div><span>unit</span></div><div class="whsel"></div></div>
  <button class="lnk vtype" id="v_type">Type an exact amount</button>
- <div class="amtbox" id="v_ab"><input id="v_q" class="amtin" inputmode="decimal" autocomplete="off" value="${fmtAmt(qty).replace('½',' 1/2').replace('¼',' 1/4').replace('¾',' 3/4').trim()}" aria-label="Amount"><div class="uchips" id="v_u">${L.map(u=>`<button class="uchip" data-l="${esc(u.label)}">${esc(u.label)}</button>`).join('')}</div></div>
- <div class="qchips" id="v_qc"></div>
+ <div class="amtbox hidden" id="v_ab"><input id="v_q" class="amtin" inputmode="decimal" autocomplete="off" value="${fmtAmt(qty).replace('½',' 1/2').replace('¼',' 1/4').replace('¾',' 3/4').trim()}" aria-label="Amount"><div class="uchips" id="v_u">${L.map(u=>`<button class="uchip" data-l="${esc(u.label)}">${esc(u.label)}</button>`).join('')}</div></div>
+ <div class="qchips hidden" id="v_qc"></div>
  ${f.chk?`<div class="chkhint">⚠️ Check serving: ${esc(f.chk)} Compare with your package or use grams.</div>`:''}<div class="mut" id="v_note" style="font-size:13px;margin:2px 2px 0;min-height:16px">${sv&&sv.note?'1 serving = '+esc(sv.note):''}</div>${f.url?`<div class="mut" style="font-size:12px;margin:2px">Label data: <a href="${esc(f.url)}" target="_blank" rel="noopener" style="color:inherit">source</a></div>`:''}
  <details class="vnut"><summary>Nutrition</summary><div class="tkbars" id="v_mb"></div><div class="nutbox"><div><b id="v_p">0</b><span>protein</span></div><div><b id="v_c">0</b><span>carbs</span></div><div><b id="v_fb">0</b><span>fiber</span></div><div><b id="v_f">0</b><span>fat</span></div></div></details>
  <div class="qlt">Meal</div><div class="fabmeals" id="v_ms">${visMeals().map(m=>`<button class="pill" data-fm="${m.id}">${esc(m.name)}</button>`).join('')}</div><input type="hidden" id="v_meal">
